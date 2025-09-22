@@ -51,7 +51,7 @@ train_dataset = dataset.map(
     batch_size=1,
 )
 
-# print(Fore.YELLOW + str(train_dataset[0]) + Fore.RESET)
+
 
 quantization_config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -69,6 +69,7 @@ model = AutoModelForCausalLM.from_pretrained(
     quantization_config=quantization_config,
     token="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",
     cache_dir="Lora/workspace",
+    trust_remote_code=True,
 )
 
 print(Fore.YELLOW + str(model) + Fore.RESET)
@@ -97,5 +98,7 @@ trainer = SFTTrainer(
 )
 
 
-trainer.save_model("completed_checkpoint")
+trainer.save_model("complete_checkpoint")
+
+
 trainer.model.save_pretrained("final_model")
