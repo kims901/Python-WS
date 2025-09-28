@@ -1,0 +1,84 @@
+ ______                 ______            _
+(_____ \               (_____ \          | |
+ _____) ) _   _  ____   _____) )___    __| |
+|  __  / | | | ||  _ \ |  ____// _ \  / _  |
+| |  \ \ | |_| || | | || |    | |_| |( (_| |
+|_|   |_||____/ |_| |_||_|     \___/  \____|
+
+For detailed documentation and guides, please visit:
+https://docs.runpod.io/ and https://blog.runpod.io/
+
+
+root@f3b11f1765e1:~/runpod.io# source /root/runpod.io/.venv/bin/activate
+(runpod-io) root@f3b11f1765e1:~/runpod.io#  /usr/bin/env /root/runpod.io/.venv/bin/python /root/.vscode-server/extensions/ms-python.debugpy-2025.10.0-linux-x64/bundled/libs/debugpy/adapter/../../debugpy/launcher 47687 -- /root/runpod.io/train.py 
+(runpod-io) root@f3b11f1765e1:~/runpod.io# ^C
+
+(runpod-io) root@f3b11f1765e1:~/runpod.io#  cd /root/runpod.io ; /usr/bin/env /root/runpod.io/.venv/bin/python /root/.vscode-server/extensions/ms-python.debugpy-2025.10.0-linux-x64/bundled/libs/debugpy/adapter/../../debugpy/launcher 42601 -- /root/runpod.io/train.py 
+Generating train split: 77 examples [00:00, 6119.71 examples/s]
+Map (num_proc=1): 100%|███████████████████████████████████████████████████████████| 77/77 [00:04<00:00, 18.99 examples/s]
+{'question': 'What is the main focus of Chapter1 in the TM1 development documentation?', 'answer': 'Chapter1 focuses on introducing the concept of multi-dimensionality and outlining common responsibilities of developers using IBM Cognos TM1.', 'text': "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nYou are a helpful, honest and harmless assitant designed to help \n    engineers. Think through each question logically and provide an answer. Don't make things up, \n    if you're unable to answer a question advise the user that you're unable to answer \n    as it is outside of your scope.<|eot_id|><|start_header_id|>user<|end_header_id|>\n\nWhat is the main focus of Chapter1 in the TM1 development documentation?<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\nChapter1 focuses on introducing the concept of multi-dimensionality and outlining common responsibilities of developers using IBM Cognos TM1.<|eot_id|>"}
+config.json: 100%|██████████████████████████████████████████████████████████████████████| 843/843 [00:00<00:00, 4.19MB/s]
+`torch_dtype` is deprecated! Use `dtype` instead!
+model.safetensors: 100%|████████████████████████████████████████████████████████████| 2.47G/2.47G [00:01<00:00, 1.45GB/s]
+generation_config.json: 100%|███████████████████████████████████████████████████████████| 185/185 [00:00<00:00, 1.06MB/s]
+LlamaForCausalLM(
+  (model): LlamaModel(
+    (embed_tokens): Embedding(128256, 2048)
+    (layers): ModuleList(
+      (0-15): 16 x LlamaDecoderLayer(
+        (self_attn): LlamaAttention(
+          (q_proj): Linear4bit(in_features=2048, out_features=2048, bias=False)
+          (k_proj): Linear4bit(in_features=2048, out_features=512, bias=False)
+          (v_proj): Linear4bit(in_features=2048, out_features=512, bias=False)
+          (o_proj): Linear4bit(in_features=2048, out_features=2048, bias=False)
+        )
+        (mlp): LlamaMLP(
+          (gate_proj): Linear4bit(in_features=2048, out_features=8192, bias=False)
+          (up_proj): Linear4bit(in_features=2048, out_features=8192, bias=False)
+          (down_proj): Linear4bit(in_features=8192, out_features=2048, bias=False)
+          (act_fn): SiLU()
+        )
+        (input_layernorm): LlamaRMSNorm((2048,), eps=1e-05)
+        (post_attention_layernorm): LlamaRMSNorm((2048,), eps=1e-05)
+      )
+    )
+    (norm): LlamaRMSNorm((2048,), eps=1e-05)
+    (rotary_emb): LlamaRotaryEmbedding()
+  )
+  (lm_head): Linear(in_features=2048, out_features=128256, bias=False)
+)
+<generator object Module.parameters at 0x732f6bd97ae0>
+/root/runpod.io/.venv/lib/python3.11/site-packages/peft/tuners/lora/bnb.py:348: UserWarning: Merge lora module to 4-bit linear may get different generations due to rounding errors.
+  warnings.warn(
+/root/runpod.io/.venv/lib/python3.11/site-packages/peft/tuners/tuners_utils.py:196: UserWarning: Already found a `peft_config` attribute in the model. This will lead to having multiple adapters in the model. Make sure to know what you are doing!
+  warnings.warn(
+Adding EOS to train dataset: 100%|██████████████████████████████████████████████| 77/77 [00:00<00:00, 7860.05 examples/s]
+Tokenizing train dataset: 100%|█████████████████████████████████████████████████| 77/77 [00:00<00:00, 2268.58 examples/s]
+Truncating train dataset: 100%|████████████████████████████████████████████████| 77/77 [00:00<00:00, 18711.55 examples/s]
+  0%|                                                                                            | 0/200 [00:00<?, ?it/s]/root/runpod.io/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:929: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+{'loss': 2.1072, 'grad_norm': 1.9629102945327759, 'learning_rate': 1.91e-05, 'entropy': 3.9184251459021318, 'num_tokens': 9930.0, 'mean_token_accuracy': 0.24640303026688726, 'epoch': 1.0}
+{'loss': 1.9424, 'grad_norm': 1.8312376737594604, 'learning_rate': 1.8100000000000003e-05, 'entropy': 3.754501775691384, 'num_tokens': 19825.0, 'mean_token_accuracy': 0.27344368437403127, 'epoch': 2.0}
+{'loss': 1.7309, 'grad_norm': 2.457547187805176, 'learning_rate': 1.7100000000000002e-05, 'entropy': 3.468696355819702, 'num_tokens': 29741.0, 'mean_token_accuracy': 0.33473018831328344, 'epoch': 3.0}
+{'loss': 1.5289, 'grad_norm': 5.061556339263916, 'learning_rate': 1.6100000000000002e-05, 'entropy': 3.211705264292265, 'num_tokens': 39667.0, 'mean_token_accuracy': 0.3820048547104785, 'epoch': 4.0}
+{'loss': 1.313, 'grad_norm': 5.767157554626465, 'learning_rate': 1.5100000000000001e-05, 'entropy': 2.7389553283390247, 'num_tokens': 49588.0, 'mean_token_accuracy': 0.4442390783836967, 'epoch': 5.0}
+{'loss': 1.1038, 'grad_norm': 4.685204029083252, 'learning_rate': 1.41e-05, 'entropy': 2.3759688421299585, 'num_tokens': 59509.0, 'mean_token_accuracy': 0.5189547397588429, 'epoch': 6.0}
+{'loss': 0.9655, 'grad_norm': 1.7215650081634521, 'learning_rate': 1.3100000000000002e-05, 'entropy': 1.911709465478596, 'num_tokens': 69428.0, 'mean_token_accuracy': 0.5985704503561321, 'epoch': 7.0}
+{'loss': 0.9076, 'grad_norm': 2.7766172885894775, 'learning_rate': 1.2100000000000001e-05, 'entropy': 1.6372062030591463, 'num_tokens': 79329.0, 'mean_token_accuracy': 0.6349321572404159, 'epoch': 8.0}
+{'loss': 0.8685, 'grad_norm': 1.6177208423614502, 'learning_rate': 1.1100000000000002e-05, 'entropy': 1.5236548624540631, 'num_tokens': 89254.0, 'mean_token_accuracy': 0.6364627715788389, 'epoch': 9.0}
+{'loss': 0.8332, 'grad_norm': 1.6830412149429321, 'learning_rate': 1.0100000000000002e-05, 'entropy': 1.4895217199074595, 'num_tokens': 99183.0, 'mean_token_accuracy': 0.6380340284422824, 'epoch': 10.0}
+ 50%|██████████████████████████████████████████████████████████████▌                                                              | 100/200 [03:21<02:58,  1.78s/it]/root/runpod.io/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:929: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+{'loss': 0.7996, 'grad_norm': 2.8773722648620605, 'learning_rate': 9.100000000000001e-06, 'entropy': 1.4237040155812313, 'num_tokens': 109112.0, 'mean_token_accuracy': 0.63167762442639, 'epoch': 11.0}
+{'loss': 0.8216, 'grad_norm': 1.3885643482208252, 'learning_rate': 8.1e-06, 'entropy': 1.4251181044076617, 'num_tokens': 119037.0, 'mean_token_accuracy': 0.6427080741054133, 'epoch': 12.0}
+{'loss': 0.7684, 'grad_norm': 1.555504560470581, 'learning_rate': 7.100000000000001e-06, 'entropy': 1.370286502336201, 'num_tokens': 128957.0, 'mean_token_accuracy': 0.6397403259026376, 'epoch': 13.0}
+{'loss': 0.7718, 'grad_norm': 1.4817527532577515, 'learning_rate': 6.1e-06, 'entropy': 1.3700738015927767, 'num_tokens': 138881.0, 'mean_token_accuracy': 0.6391030942138872, 'epoch': 14.0}
+{'loss': 0.7789, 'grad_norm': 2.1523938179016113, 'learning_rate': 5.1e-06, 'entropy': 1.3778712780852067, 'num_tokens': 148785.0, 'mean_token_accuracy': 0.6420690872167286, 'epoch': 15.0}
+{'loss': 0.7542, 'grad_norm': 2.4079487323760986, 'learning_rate': 4.1e-06, 'entropy': 1.3456069074178998, 'num_tokens': 158685.0, 'mean_token_accuracy': 0.6393565315949289, 'epoch': 16.0}
+{'loss': 0.7485, 'grad_norm': 1.6109769344329834, 'learning_rate': 3.1000000000000004e-06, 'entropy': 1.3301687742534436, 'num_tokens': 168602.0, 'mean_token_accuracy': 0.6422701728971381, 'epoch': 17.0}
+{'loss': 0.7325, 'grad_norm': 1.8993356227874756, 'learning_rate': 2.1000000000000002e-06, 'entropy': 1.3136254517655623, 'num_tokens': 178496.0, 'mean_token_accuracy': 0.6374884247779846, 'epoch': 18.0}
+{'loss': 0.7467, 'grad_norm': 1.8466615676879883, 'learning_rate': 1.1e-06, 'entropy': 1.3401355053249158, 'num_tokens': 188418.0, 'mean_token_accuracy': 0.6430682712479642, 'epoch': 19.0}
+{'loss': 0.7152, 'grad_norm': 1.9606597423553467, 'learning_rate': 1.0000000000000001e-07, 'entropy': 1.289373438609274, 'num_tokens': 198334.0, 'mean_token_accuracy': 0.6390369597234224, 'epoch': 20.0}
+{'train_runtime': 404.367, 'train_samples_per_second': 3.808, 'train_steps_per_second': 0.495, 'train_loss': 1.046919391155243, 'epoch': 20.0}                      
+100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 200/200 [06:44<00:00,  2.02s/it]
+(runpod-io) root@f3b11f1765e1:~/runpod.io# 

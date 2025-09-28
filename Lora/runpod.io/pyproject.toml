@@ -1,0 +1,17 @@
+[project]
+name = "runpod-io"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bitsandbytes>=0.47.0",
+    "colorama>=0.4.6",
+    "datasets>=4.1.1",
+    "huggingface-hub[cli]>=0.35.0",
+    "peft>=0.17.1",
+    "protobuf>=6.32.1",
+    "torch>=2.8.0",
+    "transformers>=4.56.2",
+    "trl>=0.23.0",
+]
