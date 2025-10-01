@@ -111,8 +111,8 @@ model.gradient_checkpointing_enable()
 model = prepare_model_for_kbit_training(model)
 
 peft_config = LoraConfig(
-    r=32,
-    lora_alpha=64,
+    r=256,
+    lora_alpha=512,
     # target_modules="all_linear",
     target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
     lora_dropout=0.05,
@@ -138,7 +138,7 @@ trainer = SFTTrainer(
         per_device_train_batch_size=1,
         gradient_accumulation_steps=4,
         logging_steps=10,
-        save_steps=100,
+        save_steps=1000,
         dataloader_drop_last=True,
     ),
     peft_config=peft_config,
