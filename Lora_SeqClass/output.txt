@@ -1,0 +1,90 @@
+(.venv) home@MacBookPro Lora_SeqClass % 
+(.venv) home@MacBookPro Lora_SeqClass %  cd /Users/home/Library/Mobile\ Documents/com~apple~CloudDocs/Data/AI\ Python/Python-WS/Lora_SeqClass ; /usr/bin/env /Users/home/Library/Mobile\ Docum
+ents/com~apple~CloudDocs/Data/AI\ Python/Python-WS/Lora_SeqClass/.venv/bin/python /Users/home/.vscode/extensions/ms-python.debugpy-2025.10.0-darwin-arm64/bundled/libs/debugpy/adapter/../../d
+ebugpy/launcher 51231 -- /Users/home/Library/Mobile\ Documents/com~apple~CloudDocs/Data/AI\ Python/Python-WS/Lora_SeqClass/train.py 
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+DatasetDict({
+    train: Dataset({
+        features: ['label', 'text'],
+        num_rows: 1000
+    })
+    validation: Dataset({
+        features: ['label', 'text'],
+        num_rows: 1000
+    })
+})
+DatasetDict({
+    train: Dataset({
+        features: ['label', 'text', 'input_ids', 'attention_mask'],
+        num_rows: 1000
+    })
+    validation: Dataset({
+        features: ['label', 'text', 'input_ids', 'attention_mask'],
+        num_rows: 1000
+    })
+})
+Untrained model predictions:
+-------------------------
+Text: It was good. | Prediction: positive
+Text: Not a fan, don't recommed. | Prediction: positive
+Text: Better than the first one. | Prediction: negative
+Text: This is not worth watching even once. | Prediction: negative
+Text: This one is a pass. | Prediction: negative
+trainable params: 628,994 || all params: 67,584,004 || trainable%: 0.9307
+None
+/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/train.py:120: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(
+  0%|                                                                                                                                                                | 0/2500 [00:00<?, ?it/s]/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+  7%|█▋                       | 163/2500 [00:32<07:59,  4.88it/s]                                                                 {'eval_loss': 0.4758767783641815, 'eval_accuracy': {'accuracy': 0.857}, 'eval_runtime': 19.3558, 'eval_samples_per_second': 51.664, 'eval_steps_per_second': 12.916, 'epoch': 1.0}
+ 10%|██▌                      | 250/2500 [01:08<07:29,  5.00it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'loss': 0.4302, 'grad_norm': 7.309887409210205, 'learning_rate': 0.0008004, 'epoch': 2.0}                                                                                                    
+{'eval_loss': 0.4031986594200134, 'eval_accuracy': {'accuracy': 0.88}, 'eval_runtime': 16.8659, 'eval_samples_per_second': 59.291, 'eval_steps_per_second': 14.823, 'epoch': 2.0}             
+ 20%|██████████████████████████████                                                                                                                        | 500/2500 [02:13<05:31,  6.04it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+ 30%|█████████████████████████████████████████████                                                                                                         | 750/2500 [03:01<05:34,  5.24it/s]
+ 16%|████████████████████████▉                                                                                                    
+ 17%|████▋                      | 43/250 [00:03<00:16, 12.88it/s]                                                 {'eval_loss': 0.7493564486503601, 'eval_accuracy': {'accuracy': 0.856}, 'eval_runtime': 17.4032, 'eval_samples_per_second': 57.461, 'eval_steps_per_second': 14.365, 'epoch': 3.0}            
+ 30%|█████████████████████████████████████████████                                                                                                         | 750/2500 [03:18<05:34,  5.24it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'loss': 0.1792, 'grad_norm': 0.0017697402508929372, 'learning_rate': 0.0006004000000000001, 'epoch': 4.0}                                                                                    
+{'eval_loss': 0.7180919647216797, 'eval_accuracy': {'accuracy': 0.887}, 'eval_runtime': 16.9917, 'eval_samples_per_second': 58.852, 'eval_steps_per_second': 14.713, 'epoch': 4.0}            
+ 40%|███████████████████████████████████████████████████████████▌                                                                                         | 1000/2500 [04:22<04:39,  5.37it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+ 50%|██████████████████████████████████████████████████████████████████████████▌                                                                          | 1250/2500 [05:09<04:17,  4.85it/s]
+  3%|████▉                                                                                                                        
+  4%|█▏                         | 11/250 [00:00<00:13, 18.03it/s]                                                                                                                                  {'eval_loss': 0.7642117142677307, 'eval_accuracy': {'accuracy': 0.887}, 'eval_runtime': 17.0647, 'eval_samples_per_second': 58.6, 'eval_steps_per_second': 14.65, 'epoch': 5.0}
+ 50%|████████████            | 1250/2500 [05:26<04:17,  4.85it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'loss': 0.0671, 'grad_norm': 0.01173995528370142, 'learning_rate': 0.0004004, 'epoch': 6.0}                                                                                                  
+{'eval_loss': 0.8220669627189636, 'eval_accuracy': {'accuracy': 0.888}, 'eval_runtime': 16.743, 'eval_samples_per_second': 59.727, 'eval_steps_per_second': 14.932, 'epoch': 6.0}             
+ 60%|█████████████████████████████████████████████████████████████████████████████████████████▍                                                           | 1500/2500 [06:29<02:53,  5.77it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'eval_loss': 0.8844823241233826, 'eval_accuracy': {'accuracy': 0.883}, 'eval_runtime': 16.8555, 'eval_samples_per_second': 59.328, 'eval_steps_per_second': 14.832, 'epoch': 7.0}            
+ 70%|████████████████████████████████████████████████████████████████████████████████████████████████████████▎                                            | 1750/2500 [07:33<02:13,  5.60it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'loss': 0.0167, 'grad_norm': 0.149082213640213, 'learning_rate': 0.0002004, 'epoch': 8.0}                                                                                                    
+{'eval_loss': 0.9165765643119812, 'eval_accuracy': {'accuracy': 0.889}, 'eval_runtime': 16.8245, 'eval_samples_per_second': 59.437, 'eval_steps_per_second': 14.859, 'epoch': 8.0}            
+ 80%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▏                             | 2000/2500 [08:37<01:20,  6.20it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'eval_loss': 0.9497575759887695, 'eval_accuracy': {'accuracy': 0.889}, 'eval_runtime': 16.6017, 'eval_samples_per_second': 60.235, 'eval_steps_per_second': 15.059, 'epoch': 9.0}            
+ 90%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████               | 2250/2500 [09:39<00:51,  4.81it/s/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+{'loss': 0.0037, 'grad_norm': 0.009534395299851894, 'learning_rate': 4.0000000000000003e-07, 'epoch': 10.0}                                                                                   
+{'eval_loss': 0.9750282764434814, 'eval_accuracy': {'accuracy': 0.889}, 'eval_runtime': 16.9608, 'eval_samples_per_second': 58.959, 'eval_steps_per_second': 14.74, 'epoch': 10.0}            
+{'train_runtime': 641.8675, 'train_samples_per_second': 15.58, 'train_steps_per_second': 3.895, 'train_loss': 0.13936867547035217, 'epoch': 10.0}                                             
+100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 2500/2500 [10:41<00:00,  3.89it/s]
+Trained model predictions:
+-------------------------
+Text: It was good. | Prediction: positive
+Text: Not a fan, don't recommed. | Prediction: negative
+Text: Better than the first one. | Prediction: positive
+Text: This is not worth watching even once. | Prediction: negative
+Text: This one is a pass. | Prediction: negative
+Exception ignored in: <function _DeleteDummyThreadOnDel.__del__ at 0x100b3ae80>
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1385, in __del__
+TypeError: 'NoneType' object does not support the context manager protocol
+(.venv) home@MacBookPro Lora_SeqClass % 

@@ -90,3 +90,65 @@ for text in text_list:
     print(f"Text: {text} | Prediction: {model.config.id2label[prediction.item()]}")
 
 
+peft_config = LoraConfig(
+    task_type="SEQ_CLS", r=4, lora_alpha=32, lora_dropout=0.01, target_modules=["q_lin"]
+)
+
+model = get_peft_model(model, peft_config)
+print(model.print_trainable_parameters())
+
+# hyperparameters
+lr = 1e-3
+batch_size = 4
+num_epochs = 10
+
+# define training args
+training_args = TrainingArguments(
+    output_dir=model_checkpoint + "-lora-text-classification",
+    learning_rate=lr,
+    per_device_train_batch_size=batch_size,
+    per_device_eval_batch_size=batch_size,
+    num_train_epochs=num_epochs,
+    weight_decay=0.01,
+    eval_strategy="epoch",
+    save_strategy="epoch",
+    load_best_model_at_end=True,
+)
+
+
+# create Trainer instance
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=tokenized_datasets["train"],
+    eval_dataset=tokenized_datasets["validation"],
+    tokenizer=tokenizer,
+    data_collator=data_collator,
+    compute_metrics=compute_metrics,
+)
+
+# train model
+trainer.train()
+
+
+# moving model to mps device if available
+if torch.backends.mps.is_available():
+    device = torch.device("mps")
+else:
+    device = torch.device("cpu")
+
+model.to(device)
+
+model.save_pretrained("final-model/lora-seq-classification")
+
+print("Trained model predictions:")
+print("-------------------------")
+for text in text_list:
+    inputs = tokenizer(
+        text, return_tensors="pt", truncation=True, max_length=512
+    )
+    inputs = {k: v.to(device) for k, v in inputs.items()}
+
+    logits = model(**inputs).logits
+    prediction = torch.argmax(logits)
+    print(f"Text: {text} | Prediction: {model.config.id2label[prediction.item()]}")
