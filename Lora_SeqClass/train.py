@@ -97,6 +97,9 @@ peft_config = LoraConfig(
 model = get_peft_model(model, peft_config)
 print(model.print_trainable_parameters())
 
+print("Model after PEFT:")
+print(model)
+
 # hyperparameters
 lr = 1e-3
 batch_size = 4

@@ -33,6 +33,69 @@ Text: This is not worth watching even once. | Prediction: negative
 Text: This one is a pass. | Prediction: negative
 trainable params: 628,994 || all params: 67,584,004 || trainable%: 0.9307
 None
+Model after PEFT:
+PeftModelForSequenceClassification(
+  (base_model): LoraModel(
+    (model): DistilBertForSequenceClassification(
+      (distilbert): DistilBertModel(
+        (embeddings): Embeddings(
+          (word_embeddings): Embedding(30522, 768, padding_idx=0)
+          (position_embeddings): Embedding(512, 768)
+          (LayerNorm): LayerNorm((768,), eps=1e-12, elementwise_affine=True)
+          (dropout): Dropout(p=0.1, inplace=False)
+        )
+        (transformer): Transformer(
+          (layer): ModuleList(
+            (0-5): 6 x TransformerBlock(
+              (attention): DistilBertSdpaAttention(
+                (dropout): Dropout(p=0.1, inplace=False)
+                (q_lin): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.01, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=4, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=4, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (k_lin): Linear(in_features=768, out_features=768, bias=True)
+                (v_lin): Linear(in_features=768, out_features=768, bias=True)
+                (out_lin): Linear(in_features=768, out_features=768, bias=True)
+              )
+              (sa_layer_norm): LayerNorm((768,), eps=1e-12, elementwise_affine=True)
+              (ffn): FFN(
+                (dropout): Dropout(p=0.1, inplace=False)
+                (lin1): Linear(in_features=768, out_features=3072, bias=True)
+                (lin2): Linear(in_features=3072, out_features=768, bias=True)
+                (activation): GELUActivation()
+              )
+              (output_layer_norm): LayerNorm((768,), eps=1e-12, elementwise_affine=True)
+            )
+          )
+        )
+      )
+      (pre_classifier): ModulesToSaveWrapper(
+        (original_module): Linear(in_features=768, out_features=768, bias=True)
+        (modules_to_save): ModuleDict(
+          (default): Linear(in_features=768, out_features=768, bias=True)
+        )
+      )
+      (classifier): ModulesToSaveWrapper(
+        (original_module): Linear(in_features=768, out_features=2, bias=True)
+        (modules_to_save): ModuleDict(
+          (default): Linear(in_features=768, out_features=2, bias=True)
+        )
+      )
+      (dropout): Dropout(p=0.2, inplace=False)
+    )
+  )
+)
 /Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/train.py:120: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
   trainer = Trainer(
   0%|                                                                                                                                                                | 0/2500 [00:00<?, ?it/s]/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/Lora_SeqClass/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:684: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
