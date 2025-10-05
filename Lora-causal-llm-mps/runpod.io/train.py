@@ -127,7 +127,7 @@ login(token=llama_key)
 # Configure training arguments for MPS compatibility
 training_args = SFTConfig(
     output_dir="output/meta-llama/Llama-3.2-1B", 
-    num_train_epochs=20, 
+    num_train_epochs=5, 
     bf16=False,  # bfloat16 not supported on MPS
     fp16=False, #torch.backends.mps.is_available(),  # Use fp16 on MPS for better performance
     per_device_train_batch_size=1,
