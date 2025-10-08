@@ -14,7 +14,13 @@ import torch
 # load model and tokenizer
 model_name = "FacebookAI/roberta-base"
 
-model = AutoModelForSequenceClassification.from_pretrained(model_name)
+# define label maps
+label2id = {"1 star": 0, "2 stars": 1, "3 stars": 2, "4 stars": 3, "5 stars": 4}
+id2label = {0: "1 star", 1: "2 stars", 2: "3 stars", 3: "4 stars", 4: "5 stars"}
+
+model = AutoModelForSequenceClassification.from_pretrained(
+    model_name, num_labels=5, label2id=label2id, id2label=id2label
+)
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 
 print("----------------------------")
