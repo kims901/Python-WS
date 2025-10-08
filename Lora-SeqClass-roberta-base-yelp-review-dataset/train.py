@@ -34,9 +34,9 @@ print("----------------------------")
 
 
 training_dataset = (
-    dataset["train"].shuffle(seed=42).select(range(50))
+    dataset["train"].shuffle(seed=42).select(range(1000))
 )  # use a subset for quick training
-validation_dataset = dataset["test"].shuffle(seed=42).select(range(50))
+validation_dataset = dataset["test"].shuffle(seed=42).select(range(1000))
 
 
 # step 3: Tokenize dataset
@@ -102,7 +102,7 @@ training_args = TrainingArguments(
     learning_rate=2e-5,
     per_device_train_batch_size=8,  # Reduced batch size for small dataset
     per_device_eval_batch_size=8,
-    num_train_epochs=1,
+    num_train_epochs=5,
     weight_decay=0.01,
     save_total_limit=1,
     dataloader_num_workers=0,  # Set to 0 to avoid mutex lock issues
@@ -147,3 +147,29 @@ merged_model = base_with_adapters.merge_and_unload()
 merged_model.save_pretrained("./output/merged_roberta_model")
 
 print("Merged model saved to ./output/merged_roberta_model")
+
+
+merged_model.to(device)
+
+text_list = [
+    """I got 'new' tires from them and within two weeks got a flat. I took my car to a local mechanic to see if 
+i could get the hole patched, but they said the reason I had a flat was because the previous patch had blown - WAIT, WHAT? 
+I just got the tire and never needed to have it patched? This was supposed to be a new tire. \nI took the tire over to Flynn's and they 
+told me that someone punctured my tire, then tried to patch it. So there are resentful tire slashers? I find that very unlikely. 
+After arguing with the guy and telling him that his logic was far fetched he said he'd give me a new tire \"this time\". \nI will 
+never go back to Flynn's b/c of the way this guy treated me and the simple fact that they gave me a used tire!""",
+    """ This is a tiny Starbucks and it locations like this (although cute) makes you wonder if your really meant to hang out or just grab your coffee and leave. Leaving is always a good idea at this location anyway since you have a nice fountain in the back with benches and it is a central part of the Waterfront Shopping. \n\nStarbuck isn't my favorite coffee chain by any means. Is it just me or do all Starbuck coffees taste a little burnt and bitter? No matter how trendy, cool and upscale their establishments are I can't get around the yicky tasting bitterness of Staryucks regular coffees. Talk about over roasting a bean...Maybe something has changed with their regular coffee but I have not drank it in about a year. I am not one for soy caramel latte foofy stuff. Still I'll give the establishment tres estrellas for the fact that their espresso is acceptable and doesn't taste half as bad as the regular coffee bean.
+""",
+    """So.Much.Fun! \n\nI WISH I could play a song at the drop of a hat. Too bad I never took piano lessons and I'd probably end up mumbling half the lyrics other than the chorus. Unless it's Salt n' Pepa's Shoop. \n\nThis is a really great place to go when you have out of town guests or are looking for a fun place to take someone for a birthday celebration or a fun night out. It's just something different to do other than boozing it up at the bars on a Saturday night. \n\nKeep in mind you'll be paying around a $5-10 cover plus whatever drinks and food you get. The good thing is the food is coming from the attached Rock Bottom Brewery. So a lot of it is restaurant quality good. Plus the brewery beer is actually pretty good! OF course you will be paying restaurant price drinks...so of course they're up charged a bit. But you do pay for the whole experience....so you gotta get into the spirit with some spirits! \n\nThe guys who play are incredibly talented. There's 2 guys that will take requests and play songs on the piano. They pretty much play ANYTHING you ask. Contemporary songs, throw back songs, fight songs, rap songs, pop songs. You name it, they play it. \n\nMy favorite part is when they switch out to another two guys. They'll all four get on stage and play two piano's, a guitar and drums. They usually rock out with some fun familiar songs (um, Journey, of course!). \n\nThe birthday song is seriously the best. They sing to you....and call you some names....with expletives. But in a totally nice way of course. You just have to go!
+""",
+]
+
+print("Trained model predictions:")
+print("-------------------------")
+for text in text_list:
+    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
+    inputs = {k: v.to(device) for k, v in inputs.items()}
+
+    logits = model(**inputs).logits
+    prediction = torch.argmax(logits)
+    print(f"Text: {text} | Prediction: {model.config.id2label[prediction.item()]}")
