@@ -3,8 +3,11 @@ name = "lora-seqclass-roberta-base-yelp-review-dataset"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12.7"
 dependencies = [
     "datasets==2.20.0",
     "transformers==4.38.2",
+    "peft==0.4.0",
+    "evaluate==0.4.2",
+    "scikit-learn>=1.7.2",
 ]
