@@ -97,15 +97,16 @@ def compute_accuracy(eval_pred):
 
 # Set training arguments
 training_args = TrainingArguments(
-    output_dir="./final_model",
-    evaluation_strategy="epoch",  # Updated from evaluation_strategy to eval_strategy
+    output_dir="./output/checkpoints/",
+    eval_strategy="epoch",  # Updated from evaluation_strategy to eval_strategy
     learning_rate=2e-5,
-    per_device_train_batch_size=16,
-    per_device_eval_batch_size=16,
+    per_device_train_batch_size=8,  # Reduced batch size for small dataset
+    per_device_eval_batch_size=8,
     num_train_epochs=1,
     weight_decay=0.01,
     save_total_limit=1,
     dataloader_num_workers=0,  # Set to 0 to avoid mutex lock issues
+    logging_steps=5,  # Add logging for small dataset
 )
 
 bert_trainer = Trainer(
@@ -129,9 +130,9 @@ else:
 model.to(device)
 
 # Save the final model
-model.save_pretrained("./final_roberta_model")
+model.save_pretrained("./output/final_roberta_model")
 
-print("Training complete. Model saved to ./final_roberta_model")
+print("Training complete. Model saved to ./output/final_roberta_model")
 
 
 base_model = AutoModelForSequenceClassification.from_pretrained(model_name)
@@ -143,6 +144,6 @@ base_with_adapters = PeftModel.from_pretrained(
 print("Base model with adapters:")
 
 merged_model = base_with_adapters.merge_and_unload()
-merged_model.save_pretrained("./merged_roberta_model")
+merged_model.save_pretrained("./output/merged_roberta_model")
 
-print("Merged model saved to ./merged_roberta_model")
+print("Merged model saved to ./output/merged_roberta_model")
