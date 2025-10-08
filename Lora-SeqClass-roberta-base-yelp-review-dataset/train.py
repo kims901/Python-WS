@@ -138,7 +138,7 @@ print("Training complete. Model saved to ./output/final_roberta_model")
 base_model = AutoModelForSequenceClassification.from_pretrained(model_name)
 
 base_with_adapters = PeftModel.from_pretrained(
-    base_model, "./final_roberta_model"
+    base_model, "./output/final_roberta_model"
 )  # folder where the model is saved
 
 print("Base model with adapters:")
