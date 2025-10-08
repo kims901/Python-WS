@@ -69,8 +69,8 @@ print("----------------------------")
 # For more details, refer to the PEFT documentation
 # https://huggingface.co/docs/peft/index
 lora_config = LoraConfig(
-    r=16,
-    lora_alpha=32,
+    r=32,
+    lora_alpha=64,
     target_modules=["query", "value"],
     lora_dropout=0.1,
     bias="none",
@@ -102,7 +102,7 @@ training_args = TrainingArguments(
     learning_rate=2e-5,
     per_device_train_batch_size=8,  # Reduced batch size for small dataset
     per_device_eval_batch_size=8,
-    num_train_epochs=5,
+    num_train_epochs=25,
     weight_decay=0.01,
     save_total_limit=1,
     dataloader_num_workers=0,  # Set to 0 to avoid mutex lock issues
