@@ -17,5 +17,16 @@ def sentiment_analysis(text):
     return sentiment
 
 
-print("The sentiment for 'how on earth can I analyze this?' is:", sentiment_analysis("how on earth can I analyze this?"))
+batch_tweets = [
+    "I love programming!",
+    "I hate bugs.",
+    "Debugging is okay."
+]
+
+tweets = []
+for tweet in batch_tweets:
+    sentiment = sentiment_analysis(tweet)
+    tweets.append((tweet, sentiment))
+
+print(tweets)
 
