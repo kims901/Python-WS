@@ -124,7 +124,7 @@ bert_trainer = Trainer(
     compute_metrics=compute_accuracy,
 )
 
-bert_trainer.train()
+# bert_trainer.train()
 
 
 # moving model to mps device if available
@@ -133,15 +133,18 @@ if torch.backends.mps.is_available():
 else:
     device = torch.device("cpu")
 
-model.to(device)
+# model.to(device)
 
 # Save the final model
-model.save_pretrained("./output/final_roberta_model")
+# model.save_pretrained("./output/final_roberta_model")
 
 print("Training complete. Model saved to ./output/final_roberta_model")
 
 
-base_model = AutoModelForSequenceClassification.from_pretrained(model_name)
+# Create base model with the same configuration as the trained model
+base_model = AutoModelForSequenceClassification.from_pretrained(
+    model_name, num_labels=5, label2id=label2id, id2label=id2label
+)
 
 base_with_adapters = PeftModel.from_pretrained(
     base_model, "./output/final_roberta_model"
