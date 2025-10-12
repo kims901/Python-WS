@@ -9,6 +9,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain.agents import AgentExecutor
 from langchain.agents import create_openai_tools_agent
 
+from tools import search_tool  # Import your tools here
+
 # try to load .env if python-dotenv is installed; otherwise rely on environment
 try:
     from dotenv import load_dotenv
@@ -64,10 +66,10 @@ def main():
     agent = create_openai_tools_agent(
         llm=llm,
         prompt=prompt,
-        tools=[],  # Add your tools here
+        tools=[search_tool],  # Add your tools here
     )
 
-    agent_executor = AgentExecutor(agent=agent, tools=[], verbose=True)
+    agent_executor = AgentExecutor(agent=agent, tools=[search_tool], verbose=True)
 
     raw_response = agent_executor.invoke({"query": "what is the capital of Pakistan?"})
 
