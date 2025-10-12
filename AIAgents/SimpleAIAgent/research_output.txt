@@ -1,0 +1,4 @@
+----Research Output ---- 
+TimeStamp: 20251012_161816
+{"topic":"Demographics of Pakistan","summary":"Pakistan had a population of 241,499,431 according to the fi","sources":["Wikipedia"],"tools_used":["WikipediaQueryRun"]}
+

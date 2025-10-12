@@ -9,7 +9,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain.agents import AgentExecutor
 from langchain.agents import create_openai_tools_agent
 
-from tools import search_tool  # Import your tools here
+from tools import search_tool, wiki_tool, save_tool  # Import your tools here
 
 # try to load .env if python-dotenv is installed; otherwise rely on environment
 try:
@@ -55,6 +55,8 @@ def main():
                 You are a helpful research assistant that will help generate a research paper.
                 Answer the user query and use necessary tools to get the information.
                 Wrap the output in this format and nothing else: \n{format_instructions}
+
+                
                 """,
             ),
             ("placeholder", "{chat_history}"),
@@ -63,15 +65,17 @@ def main():
         ]
     ).partial(format_instructions=parser.get_format_instructions())
 
+    tools = [search_tool, wiki_tool, save_tool]  # Add your tools here
+
     agent = create_openai_tools_agent(
         llm=llm,
         prompt=prompt,
-        tools=[search_tool],  # Add your tools here
+        tools=tools,
     )
 
-    agent_executor = AgentExecutor(agent=agent, tools=[search_tool], verbose=True)
+    agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
-    raw_response = agent_executor.invoke({"query": "what is the capital of Pakistan?"})
+    raw_response = agent_executor.invoke({"query": "Pakistan Demographics?"})
 
     print("Raw Response:")
     print(raw_response)
