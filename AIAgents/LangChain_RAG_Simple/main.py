@@ -17,8 +17,14 @@ prompt = ChatPromptTemplate.from_template(template)
 
 chain = prompt | model
 
-result = chain.invoke(
-    {"reviews": [], "question": "What is the best pizza on the menu?"}
-)
 
-print("Result:", result)
+reviews_list = []
+
+
+while True:
+    question = input("Enter your question (or 'exit' to quit): ")
+    if question.lower() == "exit":
+        break
+    result = chain.invoke({"reviews": reviews_list, "question": question})
+    print("Result:", result)
+    print("-" * 40)
