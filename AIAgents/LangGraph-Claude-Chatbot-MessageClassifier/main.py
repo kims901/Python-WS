@@ -9,5 +9,13 @@ from typing_extensions import TypedDict
 
 load_dotenv()
 
-print("Initializing chat model...")
 
+
+llm = init_chat_model("anthropic:claude-3-5-sonnet-latest")
+
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+graph_builder = StateGraph(State)
+
+print("Initializing chat model...")
