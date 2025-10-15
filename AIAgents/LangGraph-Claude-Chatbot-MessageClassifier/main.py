@@ -16,7 +16,8 @@ class MessageClassifier(BaseModel):
     )
 
 
-llm = init_chat_model("anthropic:claude-3-5-sonnet-latest")
+# llm = init_chat_model("anthropic:claude-3-5-sonnet-latest")
+llm = init_chat_model("gpt-3.5-turbo")
 
 
 class State(TypedDict):
@@ -25,7 +26,7 @@ class State(TypedDict):
 
 
 def classify_message(state: State) -> State:
-    last_message = state["messages"][-1]["content"]
+    last_message = state["messages"][-1]
 
     classifier_llm = llm.with_structured_output(MessageClassifier)
 
@@ -33,16 +34,15 @@ def classify_message(state: State) -> State:
         [
             {
                 "role": "system",
-                "content": (
-                    "You are a message classifier. Classify the following message as either 'emotional' or 'logical'."
-                ),
+                "content": """Classify the user message as either:
+                            - 'emotional': if it asks for emotional support, therapy, deals with feelings, or personal problems
+                            - 'logical': if it asks for facts, information, logical analysis, or practical solutions
+                            """,
             },
-            {
-                "role": "user",
-                "content": last_message,
-            },
+            {"role": "user", "content": last_message.content},
         ]
     )
+
     return {
         "messages": state["messages"],
         "message_type": result.message_type,
@@ -59,13 +59,79 @@ def router(state: State) -> State:
 
 
 def therapist_agent(state: State) -> State:
-    pass
+    last_message = state["messages"][-1]
+
+    messages = [
+        {
+            "role": "system",
+            "content": """You are a compassionate therapist. Focus on the emotional aspects of the user's message.
+                        Show empathy, validate their feelings, and help them process their emotions.
+                        Ask thoughtful questions to help them explore their feelings more deeply.
+                        Avoid giving logical solutions unless explicitly asked.""",
+        },
+        {"role": "user", "content": last_message.content},
+    ]
+
+    reply = llm.invoke(messages)
+
+    return {"messages": [{"role": "assistant", "content": reply.content}]}
 
 
 def logical_agent(state: State) -> State:
-    pass
+    last_message = state["messages"][-1]
+    messages = [
+        {
+            "role": "system",
+            "content": """You are a purely logical assistant. Focus only on facts and information.
+            Provide clear, concise answers based on logic and evidence.
+            Do not address emotions or provide emotional support.
+            Be direct and straightforward in your responses.""",
+        },
+        {"role": "user", "content": last_message.content},
+    ]
+
+    reply = llm.invoke(messages)
+
+    return {"messages": [{"role": "assistant", "content": reply.content}]}
 
 
 graph_builder = StateGraph(State)
 
-print("Initializing chat model...")
+graph_builder.add_node("classifier", classify_message)
+graph_builder.add_node("router", router)
+graph_builder.add_node("therapist", therapist_agent)
+graph_builder.add_node("logical", logical_agent)
+
+graph_builder.add_edge(START, "classifier")
+graph_builder.add_edge("classifier", "router")
+
+graph_builder.add_conditional_edges(
+    "router",
+    lambda state: state.get("next"),
+    {"therapist": "therapist", "logical": "logical"},
+)
+graph_builder.add_edge("therapist", END)
+graph_builder.add_edge("logical", END)
+
+
+graph = graph_builder.compile()
+
+
+def run_chatbot():
+    state = {"messages": [], "message_type": None}
+
+    while True:
+        user_input = input("User: ")
+        if user_input.lower() in ["exit", "quit"]:
+            break
+
+        state["messages"].append({"role": "user", "content": user_input})
+
+        state = graph.invoke(state)
+
+        assistant_message = state["messages"][-1]
+        print(f"Assistant: {assistant_message.content}")
+
+
+if __name__ == "__main__":
+    run_chatbot()
