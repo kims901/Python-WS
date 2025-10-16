@@ -9,6 +9,7 @@ dependencies = [
     "inngest>=0.5.9",
     "llama-index-core>=0.14.5",
     "llama-index-readers-file>=0.5.4",
+    "npx>=0.1.6",
     "openai>=2.3.0",
     "python-dotenv>=1.1.1",
     "qdrant-client>=1.15.1",
