@@ -56,7 +56,7 @@ async def rag_ingest_pdf(ctx: inngest.Context):
         "Load and Split PDF", lambda: _load(ctx), output_type=RAGChunkAndSrc
     )
     upsert_result = await ctx.step.run(
-        "Upsert to Vector DB",
+        "Upsert Vector DB",
         lambda: _upsert(chunks_and_src),
         output_type=RAGUpsertResult,
     )
