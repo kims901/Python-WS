@@ -11,12 +11,12 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 EMBEDDING_MODEL = "text-embedding-3-large"
 EMBEDDING_MODEL_DIMENSION = 3072
 
-splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
+splitter = SentenceSplitter(chunk_size=200, chunk_overlap=25)
 
 
 def load_and_split_pdf(file_path: str):
     reader = PDFReader()
-    documents = reader.load_data(file_path=file_path)
+    documents = reader.load_data(file_path)
     texts = [doc.text for doc in documents if getattr(doc, "text", None)]
     chunks = []
 
