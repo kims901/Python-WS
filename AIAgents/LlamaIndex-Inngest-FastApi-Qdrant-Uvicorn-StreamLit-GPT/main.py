@@ -87,6 +87,68 @@ async def rag_ingest_pdf(ctx: inngest.Context):
     return upsert_result.model_dump()
 
 
+@inngest_client.create_function(
+    fn_id="RAG: Query PDF",
+    retries=0,
+    trigger=inngest.TriggerEvent(event="rag/query"),
+)
+async def rag_query(ctx: inngest.Context) -> RAGQueryResult:
+    def _search(question: str, top_k: int = 5):
+        query_embedding = embed_texts([question])[0]
+        db = QdrantStorage()
+        search_results = db.search(query_vector=query_embedding, top_k=top_k)
+        return RAGSearchResult(
+            contexts=search_results["contexts"], sources=search_results["sources"]
+        )
+
+    question = ctx.event.data.get("question")
+    top_k = ctx.event.data.get("top_k", 5)
+
+    if not question:
+        raise ValueError("question is required in event data")
+
+    search_result = await ctx.step.run(
+        "Search Vector DB",
+        lambda: _search(question, top_k),
+        output_type=RAGSearchResult,
+    )
+
+    context_block = "\n\n".join(f"- {ctx}" for ctx in search_result.contexts)
+    user_context = (
+        "The following context was retrieved from the documents:\n\n"
+        f"Context:\n{context_block}\n\n"
+        f"Question: {question}\n"
+        "Answer consisely based on the above context."
+    )
+
+    adapter = ai.OpenAIAdapter(
+        auth_token=os.getenv("OPENAI_API_KEY"), model="gpt-4-turbo", temperature=0.2
+    )
+
+    response = await ctx.step.ai.infer(
+        "Generate Answer",
+        adapter,
+        body={
+            "max_tokens": 1024,
+            "temperature": 0.2,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "you answer questions based on provided context.",
+                },
+                {"role": "user", "content": user_context},
+            ],
+        },
+    )
+    answer = response.choices[0].message["content"].strip()
+
+    return RAGQueryResult(
+        answer=answer,
+        sources=search_result.sources,
+        num_contexts=len(search_result.contexts),
+    )
+
+
 app = FastAPI()
 
-inngest.fast_api.serve(app, inngest_client, functions=[rag_ingest_pdf])
+inngest.fast_api.serve(app, inngest_client, functions=[rag_ingest_pdf, rag_query])
