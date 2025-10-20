@@ -5,7 +5,7 @@ from qdrant_client.models import VectorParams, Distance, PointStruct
 class QdrantStorage:
     def __init__(
         self,
-        url: str = "https://localhost:6333",
+        url: str = "http://localhost:6333",
         collection_name: str = "docs",
         dimension: int = 3072,
     ):
@@ -15,7 +15,11 @@ class QdrantStorage:
         self._ensure_collection()
 
     def _ensure_collection(self):
-        if not self.client.get_collection(self.collection):
+        try:
+            # Try to get the collection - this will raise an exception if it doesn't exist
+            self.client.get_collection(self.collection)
+        except Exception:
+            # Collection doesn't exist, create it
             self.client.create_collection(
                 collection_name=self.collection,
                 vectors_config=VectorParams(

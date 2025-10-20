@@ -121,13 +121,13 @@ async def rag_query(ctx: inngest.Context) -> RAGQueryResult:
         "Answer consisely based on the above context."
     )
 
-    adapter = ai.OpenAIAdapter(
-        auth_token=os.getenv("OPENAI_API_KEY"), model="gpt-4-turbo", temperature=0.2
+    adapter = ai.openai.Adapter(
+        auth_key=os.getenv("OPENAI_API_KEY"), model="gpt-4-turbo"
     )
 
     response = await ctx.step.ai.infer(
-        "Generate Answer",
-        adapter,
+        step_id="Generate Answer",
+        adapter=adapter,
         body={
             "max_tokens": 1024,
             "temperature": 0.2,
@@ -140,13 +140,13 @@ async def rag_query(ctx: inngest.Context) -> RAGQueryResult:
             ],
         },
     )
-    answer = response.choices[0].message["content"].strip()
+    answer = response["choices"][0]["message"]["content"].strip()
 
     return RAGQueryResult(
         answer=answer,
         sources=search_result.sources,
         num_contexts=len(search_result.contexts),
-    )
+    ).model_dump()
 
 
 app = FastAPI()
