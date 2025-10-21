@@ -16,4 +16,4 @@ check Qdrant dashboard: http://localhost:6333/dashboard#/welcome
 
 
 uv run streamlit run streamlit_webapp.py
-# to run streamlit
+to run streamlit
