@@ -34,6 +34,17 @@ inngest_client = inngest.Inngest(
 @inngest_client.create_function(
     fn_id="RAG: Inngest PDF",
     retries=0,
+    throttle=inngest.Throttle(
+        limit=1,
+        period=datetime.timedelta(seconds=5),
+        key="event.data.pdf_path",
+        burst=2,
+    ),
+    rate_limit=inngest.RateLimit(
+        limit=1,
+        period=datetime.timedelta(hours=4),
+        key="event.data.pdf_path",
+    ),
     trigger=inngest.TriggerEvent(event="rag/ingest_pdf"),
 )
 async def rag_ingest_pdf(ctx: inngest.Context):
@@ -90,6 +101,17 @@ async def rag_ingest_pdf(ctx: inngest.Context):
 @inngest_client.create_function(
     fn_id="RAG: Query PDF",
     retries=0,
+    throttle=inngest.Throttle(
+        limit=1,
+        period=datetime.timedelta(seconds=5),
+        key="event.data.question",
+        burst=2,
+    ),
+    rate_limit=inngest.RateLimit(
+        limit=1,
+        period=datetime.timedelta(hours=4),
+        key="event.data.question",
+    ),
     trigger=inngest.TriggerEvent(event="rag/query"),
 )
 async def rag_query(ctx: inngest.Context) -> RAGQueryResult:
