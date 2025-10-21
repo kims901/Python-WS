@@ -1,2 +1,10 @@
-# Qdrant database storage
-qdrant_storage/
+# Qdrant database storage (ignore any qdrant_storage folder at any depth)
+**/qdrant_storage/
+
+# Ignore everything under any qdrant_storage folder
+**/qdrant_storage/**
+
+# Common Qdrant runtime/state files that shouldn't be committed
+**/qdrant_storage/**/raft_state.json
+**/qdrant_storage/**/wal/
+**/qdrant_storage/**/segments/
