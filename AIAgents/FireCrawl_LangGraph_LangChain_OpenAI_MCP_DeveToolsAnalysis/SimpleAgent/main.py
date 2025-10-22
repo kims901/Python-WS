@@ -40,6 +40,23 @@ async def main():
             ]
 
             print("Available Tools - ", *[tool.name for tool in tools], sep="\n- ")
+            print("-" * 40)
+            print("Agent initialized successfully.")
+
+            while True:
+                user_input = input("\nUser: ")
+                if user_input.lower() in {"exit", "quit"}:
+                    print("Exiting...")
+                    break
+
+                messages.append({"role": "user", "content": user_input})
+
+                response = await agent.ainvoke({"messages": messages})
+
+                ai_message = response["messages"][-1].content
+
+                print(f"\nAgent: {ai_message}")
+                messages.append({"role": "assistant", "content": ai_message})
 
 
 if __name__ == "__main__":
