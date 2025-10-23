@@ -1,6 +1,5 @@
 import os
-from firecrawl import FirecrawlApp
-from firecrawl.v2.types import ScrapeOptions
+from firecrawl import V1FirecrawlApp, V1ScrapeOptions
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -11,14 +10,14 @@ class FireCrawlService:
         api_key = os.getenv("FIRECRAWL_API_KEY")
         if not api_key:
             raise ValueError("FIRECRAWL_API_KEY not found in environment variables.")
-        self.app = FirecrawlApp(api_key=api_key)
+        self.app = V1FirecrawlApp(api_key=api_key)
 
     def search_companies(self, query: str, limit: int = 5):
         try:
             result = self.app.search(
                 query=f"{query} company pricing",
                 limit=limit,
-                scrape_options=ScrapeOptions(formats=["markdown"]),
+                scrape_options=V1ScrapeOptions(formats=["markdown"]),
             )
             return result
         except Exception as e:
@@ -27,7 +26,7 @@ class FireCrawlService:
 
     def scrape_company_page(self, url: str):
         try:
-            result = self.app.scrape(
+            result = self.app.scrape_url(
                 url=url,
                 formats=["markdown"],
             )

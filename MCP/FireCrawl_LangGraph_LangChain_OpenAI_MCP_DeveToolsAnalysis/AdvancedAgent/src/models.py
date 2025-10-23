@@ -30,8 +30,8 @@ class CompanyInfo(BaseModel):
 
 
 class ResearchState(BaseModel):
-    query: str
-    extracted_tools: List[str] = []  # Tools extracted from articles
-    companies: List[CompanyInfo] = []
-    search_results: List[Dict[str, Any]] = []
+    query: Optional[str] = None
+    extracted_tools: Optional[List[str]] = None  # Tools extracted from articles
+    companies: Optional[List[CompanyInfo]] = None  # Analyzed companies/tools
+    search_results: Optional[List[Dict[str, Any]]] = None  # Raw search results
     analysis: Optional[str] = None
