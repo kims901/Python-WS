@@ -2,6 +2,8 @@ from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP(
     name="RAGMCPServer",
+    host="0.0.0.0",
+    port=8098,
 )
 
 
@@ -14,7 +16,7 @@ async def hello(name: str) -> str:
 
 
 if __name__ == "__main__":
-    transport = "stdio"
+    transport = "sse"
     if transport == "stdio":
         print("Starting RAGMCPServer with stdio transport")
         mcp.run(transport=transport)
