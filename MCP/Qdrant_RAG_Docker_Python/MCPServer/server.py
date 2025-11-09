@@ -1,0 +1,109 @@
+import os
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.session import ServerSession
+from dataclasses import dataclass, field
+
+from models import RAGChunkAndSrc
+from data_loader import load_and_split_pdf
+
+# Configure logging for debugging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class AppContext:
+    """
+    Context for the application.
+    """
+    isPDFIngested: bool = False
+    pdf_chunks: RAGChunkAndSrc = None
+
+
+@asynccontextmanager
+async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
+    """
+    Lifespan manager for the application.
+    Handles startup and shutdown lifecycle of the MCP server.
+    """
+    logger.info("🚀 Starting MCP server lifespan - startup phase")
+    app_context = AppContext(isPDFIngested=False, pdf_chunks=None)
+    
+    try:
+        # Startup: Load and process PDF
+        logger.info("📄 Loading PDF from PDF/Graph.pdf")
+        try:
+            chunks = load_and_split_pdf("MCPServer/PDF/Graph.pdf")
+            app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
+            app_context.isPDFIngested = True
+            logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
+        except Exception as e:
+            logger.error(f"❌ Failed to load PDF: {e}", exc_info=True)
+            app_context.isPDFIngested = False
+        
+        # Yield the context - server is now running
+        logger.info("✅ MCP server startup complete. Server is ready.")
+        yield app_context
+        
+    except Exception as e:
+        logger.error(f"❌ Error during server lifespan: {e}", exc_info=True)
+        raise
+    finally:
+        # Cleanup: Shutdown phase
+        logger.info("🛑 Starting MCP server lifespan - shutdown phase")
+        logger.info("🧹 Cleaning up resources...")
+        # Perform any necessary cleanup here
+        # Note: Do NOT yield here - that was the bug!
+        logger.info("✅ MCP server shutdown complete.")
+
+
+mcp = FastMCP(
+    name="RAGMCPServer",
+    host="0.0.0.0",
+    port=8098,
+    lifespan=app_lifespan,
+)
+
+@mcp.tool(name="hello", description="Greets the user by name.")
+async def hello(ctx: Context[ServerSession, AppContext], name: str) -> str: 
+    """
+    A simple tool that greets the user by name.
+    """
+    if ctx.request.lifespan_context.isPDFIngested:
+        return f"Hello, {name}!"
+    else:
+        return "PDF not ingested yet. Please ingest the PDF first."
+
+
+if __name__ == "__main__":
+    import sys
+    
+    # Enable debug logging if DEBUG environment variable is set
+    if os.getenv("DEBUG", "false").lower() == "true":
+        logging.getLogger().setLevel(logging.DEBUG)
+        logger.debug("🐛 Debug mode enabled")
+    
+    transport = os.getenv("TRANSPORT", "stdio").lower()
+    logger.info(f"🚀 Starting RAGMCPServer with {transport} transport")
+    
+    try:
+        if transport == "stdio":
+            logger.info("📡 Using stdio transport")
+            mcp.run(transport=transport)
+        elif transport == "sse":
+            logger.info(f"📡 Using SSE transport on {mcp.host}:{mcp.port}")
+            mcp.run(transport=transport)
+        else:
+            raise ValueError(f"Unsupported transport: {transport}")
+    except KeyboardInterrupt:
+        logger.info("⏹️  Server stopped by user (KeyboardInterrupt)")
+        sys.exit(0)
+    except Exception as e:
+        logger.error(f"❌ Fatal error starting server: {e}", exc_info=True)
+        sys.exit(1)
