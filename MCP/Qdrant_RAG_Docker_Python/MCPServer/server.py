@@ -2,12 +2,13 @@ import os
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
+import uuid
 from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.session import ServerSession
 from dataclasses import dataclass, field
-
-from models import RAGChunkAndSrc
-from data_loader import load_and_split_pdf
+from vector_db import QdrantStorage
+from models import RAGChunkAndSrc, RAGUpsertResult, RAGSearchResult, RAGQueryResult
+from data_loader import embed_texts, load_and_split_pdf
 
 # Configure logging for debugging
 logging.basicConfig(
@@ -24,7 +25,9 @@ class AppContext:
     """
     isPDFIngested: bool = False
     pdf_chunks: RAGChunkAndSrc = None
-
+    rag_upsert_result: RAGUpsertResult = None
+    rag_search_result: RAGSearchResult = None
+    rag_query_result: RAGQueryResult = None
 
 @asynccontextmanager
 async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
@@ -43,10 +46,25 @@ async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
             app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
             app_context.isPDFIngested = True
             logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
+
+            vecs = embed_texts(chunks)
+            logger.info(f"Generated {len(vecs)} embeddings")
+
+            ids = [
+                str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{app_context.pdf_chunks.source_id}:{i}"))
+                for i in range(len(chunks))
+            ]
+            payload = [{"text": chunks[i], "source": app_context.pdf_chunks.source_id} for i in range(len(chunks))]
+
+            logger.info(f"Upserting {len(ids)} vectors to database")
+            db = QdrantStorage()
+            db.upsert(ids=ids, vector=vecs, payload=payload)
+            logger.info("Successfully upserted vectors to database")
+            app_context.rag_upsert_result = RAGUpsertResult(ingested=len(ids))
         except Exception as e:
             logger.error(f"❌ Failed to load PDF: {e}", exc_info=True)
             app_context.isPDFIngested = False
-        
+
         # Yield the context - server is now running
         logger.info("✅ MCP server startup complete. Server is ready.")
         yield app_context

@@ -25,3 +25,8 @@ DEBUG=true TRANSPORT=stdio mcp dev MCPServer/server.py
 DEBUG=true TRANSPORT=sse python MCPServer/server.py
 ```
 
+docker pull qdrant/qdrant
+
+docker run -d --name qdrantRagDb -p 6333:6333 -v "$(pwd)/qdrant_storage:/qdrant/storage" qdrant/qdrant
+
+check Qdrant dashboard: http://localhost:6333/dashboard#/welcome
