@@ -42,7 +42,7 @@ async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
         # Startup: Load and process PDF
         logger.info("📄 Loading PDF from PDF/Graph.pdf")
         try:
-            chunks = load_and_split_pdf("MCPServer/PDF/Graph.pdf")
+            chunks = load_and_split_pdf("/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/MCP/Qdrant_RAG_Docker_Python/MCPServer/PDF/Graph.pdf")
             app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
             app_context.isPDFIngested = True
             logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
@@ -93,8 +93,8 @@ async def hello(ctx: Context[ServerSession, AppContext], name: str) -> str:
     """
     A simple tool that greets the user by name.
     """
-    if ctx.request.lifespan_context.isPDFIngested:
-        return f"Hello, {name}!"
+    if ctx.request_context.lifespan_context.isPDFIngested:   
+        return f"Hello, {name}! PDF ingested successfully."
     else:
         return "PDF not ingested yet. Please ingest the PDF first."
 
