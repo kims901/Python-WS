@@ -43,25 +43,25 @@ async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
         
         try:
             logger.info("📄 Loading PDF from PDF/Graph.pdf")
-            # chunks = load_and_split_pdf("/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/MCP/LlamaIndex_Qdrant_RAG_Docker_LangChain/MCPServer/PDF/Graph.pdf")
-            # app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
-            # app_context.isPDFIngested = True
-            # logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
+            chunks = load_and_split_pdf("/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/MCP/LlamaIndex_Qdrant_RAG_Docker_LangChain/MCPServer/PDF/Graph.pdf")
+            app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
+            app_context.isPDFIngested = True
+            logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
 
-            # vecs = embed_texts(chunks)
-            # logger.info(f"Generated {len(vecs)} embeddings")
+            vecs = embed_texts(chunks)
+            logger.info(f"Generated {len(vecs)} embeddings")
 
-            # ids = [
-            #     str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{app_context.pdf_chunks.source_id}:{i}"))
-            #     for i in range(len(chunks))
-            # ]
-            # payload = [{"text": chunks[i], "source": app_context.pdf_chunks.source_id} for i in range(len(chunks))]
+            ids = [
+                str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{app_context.pdf_chunks.source_id}:{i}"))
+                for i in range(len(chunks))
+            ]
+            payload = [{"text": chunks[i], "source": app_context.pdf_chunks.source_id} for i in range(len(chunks))]
 
-            # logger.info(f"Upserting {len(ids)} vectors to database")
-            # db = QdrantStorage()
-            # db.upsert(ids=ids, vector=vecs, payload=payload)
-            # logger.info("Successfully upserted vectors to database")
-            # app_context.rag_upsert_result = RAGUpsertResult(ingested=len(ids))
+            logger.info(f"Upserting {len(ids)} vectors to database")
+            db = QdrantStorage()
+            db.upsert(ids=ids, vector=vecs, payload=payload)
+            logger.info("Successfully upserted vectors to database")
+            app_context.rag_upsert_result = RAGUpsertResult(ingested=len(ids))
         except Exception as e:
             logger.error(f"❌ Failed to load PDF: {e}", exc_info=True)
             app_context.isPDFIngested = False
@@ -90,20 +90,29 @@ mcp = FastMCP(
     lifespan=app_lifespan,
 )
 
-@mcp.tool(name="add", description="Add two numbers together.")
-async def add(ctx: Context[ServerSession, AppContext], a: int, b: int) -> str: 
-    """
-    A simple tool that adds two numbers.
+@mcp.tool(name="query_result", description="get the results from Graph vector db")
+async def query(ctx: Context[ServerSession, AppContext], question: str) -> str:
+    query_embedding = embed_texts(question)[0]
+    db = QdrantStorage()
+    search_results = db.search(query_vector=query_embedding, top_k=4)
+    context_block = "\n\n".join(f"- {ctx}" for ctx in search_results["contexts"])
+
+    return context_block
+
+# @mcp.tool(name="add", description="Add two numbers together.")
+# async def add(ctx: Context[ServerSession, AppContext], a: int, b: int) -> str: 
+#     """
+#     A simple tool that adds two numbers.
     
-    Args:
-        a: The first number to add
-        b: The second number to add
+#     Args:
+#         a: The first number to add
+#         b: The second number to add
     
-    Returns:
-        The sum of a and b as a string
-    """
-    result = a + b
-    return str(result)
+#     Returns:
+#         The sum of a and b as a string
+#     """
+#     result = a + b
+#     return str(result)
 
 
 if __name__ == "__main__":
@@ -114,7 +123,7 @@ if __name__ == "__main__":
         logging.getLogger().setLevel(logging.DEBUG)
         logger.debug("🐛 Debug mode enabled")
     
-    transport = os.getenv("TRANSPORT", "stdio").lower()
+    transport = os.getenv("TRANSPORT", "streamable-http").lower()
     logger.info(f"🚀 Starting RAGMCPServer with {transport} transport")
     
     try:

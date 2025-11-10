@@ -4,6 +4,7 @@ from email import message
 import json
 from contextlib import AsyncExitStack
 from optparse import Option
+from tkinter import N
 from typing import Any, Dict, List, Optional, final
 
 from httpx import Client
@@ -14,6 +15,8 @@ from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from openai import AsyncOpenAI
+from mcp.client.streamable_http import streamablehttp_client
+
 
 nest_asyncio.apply()
 
@@ -24,6 +27,7 @@ class MCPOpenAIClient:
     def __init__(self, model: str = "gpt-4o"):
 
         self.session : Optional(ClientSession) = None
+        self.tools: Optional[Any] = None
         self.exit_stack = AsyncExitStack()
         self.openai_client = AsyncOpenAI()
         self.model = model
@@ -32,39 +36,57 @@ class MCPOpenAIClient:
     
     async def connect_to_server(self, server_script_path: str = "MCPServer/server.py"):
         """Connect to an MCP Server"""
-        import os
+        # import os
         
-        # Get the project root directory (parent of MCPClient)
-        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        server_dir = os.path.join(project_root, "MCPServer")
-        server_file = os.path.basename(server_script_path) if os.path.dirname(server_script_path) else server_script_path
+        # # Get the project root directory (parent of MCPClient)
+        # project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        # server_dir = os.path.join(project_root, "MCPServer")
+        # server_file = os.path.basename(server_script_path) if os.path.dirname(server_script_path) else server_script_path
         
-        # Use uv run python to ensure dependencies are available
-        # Run from the project root so uv can find pyproject.toml
-        server_params = StdioServerParameters(
-            command="uv",
-            args=["run", "python", os.path.join("MCPServer", server_file)],
-            env={**os.environ, "PYTHONPATH": server_dir}
-        )
+        # # Use uv run python to ensure dependencies are available
+        # # Run from the project root so uv can find pyproject.toml
+        # server_params = StdioServerParameters(
+        #     command="uv",
+        #     args=["run", "python", os.path.join("MCPServer", server_file)],
+        #     env={**os.environ, "PYTHONPATH": server_dir}
+        # )
 
-        stdio_transport = await self.exit_stack.enter_async_context(
-            stdio_client(server_params)
-        )
+        # # stdio_transport = await self.exit_stack.enter_async_context(
+        # #     stdio_client(server_params)
+        # # )
 
-        self.stdio, self.write = stdio_transport
+        # stdio_transport = await self.exit_stack.enter_async_context(
+        #     streamablehttp_client("http://localhost:8098/mcp")
+        # )
+
+        # self.stdio, self.write = stdio_transport
+        # self.session = await self.exit_stack.enter_async_context(
+        #     ClientSession(self.stdio, self.write)
+        # )
+
+        # await self.session.initialize()
+
+        # Enter the streamablehttp_client context to get the streams
+        read_stream, write_stream, get_session_id = await self.exit_stack.enter_async_context(
+            streamablehttp_client("http://localhost:8098/mcp")
+        )
+        
+        # Enter the ClientSession context using the streams
         self.session = await self.exit_stack.enter_async_context(
-            ClientSession(self.stdio, self.write)
+            ClientSession(read_stream, write_stream)
         )
-
+        
         await self.session.initialize()
 
-        tools_result = await self.session.list_tools()
-        for tool in tools_result.tools:
+        print("Available tools:")
+        
+        self.tools = await self.session.list_tools()
+        for tool in self.tools.tools:
             print(f" - {tool.name}: {tool.description}")
 
     async def get_mcp_tools(self) -> List[Dict[str, Any]]:
 
-        tools_result = await self.session.list_tools()
+        tools_result = self.tools
 
         return [
             {
@@ -133,7 +155,7 @@ async def main():
 
     await client.connect_to_server("server.py")
 
-    query = "What is 3 + 7"
+    query = "What is directed graph?"
 
     response = await client.process_query(query)
     print(f"Response: {response}")
@@ -143,3 +165,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
