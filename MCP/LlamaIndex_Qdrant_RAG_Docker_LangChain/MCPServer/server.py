@@ -85,6 +85,7 @@ mcp = FastMCP(
     name="RAGMCPServer",
     host="0.0.0.0",
     port=8098,
+    stateless_http=True,
     lifespan=app_lifespan,
 )
 
@@ -96,7 +97,7 @@ async def hello(ctx: Context[ServerSession, AppContext], name: str) -> str:
     if ctx.request_context.lifespan_context.isPDFIngested:   
         return f"Hello, {name}! PDF ingested successfully."
     else:
-        return "PDF not ingested yet. Please ingest the PDF first."
+        return f"Hello, {name}! PDF not ingested yet. Please ingest the PDF first."
 
 
 if __name__ == "__main__":
@@ -107,7 +108,7 @@ if __name__ == "__main__":
         logging.getLogger().setLevel(logging.DEBUG)
         logger.debug("🐛 Debug mode enabled")
     
-    transport = os.getenv("TRANSPORT", "stdio").lower()
+    transport = os.getenv("TRANSPORT", "streamable-http").lower()
     logger.info(f"🚀 Starting RAGMCPServer with {transport} transport")
     
     try:
@@ -117,6 +118,8 @@ if __name__ == "__main__":
         elif transport == "sse":
             logger.info(f"📡 Using SSE transport on {mcp.host}:{mcp.port}")
             mcp.run(transport=transport)
+        elif transport == "streamable-http":
+            mcp.run(transport="streamable-http")
         else:
             raise ValueError(f"Unsupported transport: {transport}")
     except KeyboardInterrupt:
