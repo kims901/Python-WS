@@ -99,21 +99,6 @@ async def query(ctx: Context[ServerSession, AppContext], question: str) -> str:
 
     return context_block
 
-# @mcp.tool(name="add", description="Add two numbers together.")
-# async def add(ctx: Context[ServerSession, AppContext], a: int, b: int) -> str: 
-#     """
-#     A simple tool that adds two numbers.
-    
-#     Args:
-#         a: The first number to add
-#         b: The second number to add
-    
-#     Returns:
-#         The sum of a and b as a string
-#     """
-#     result = a + b
-#     return str(result)
-
 
 if __name__ == "__main__":
     import sys
