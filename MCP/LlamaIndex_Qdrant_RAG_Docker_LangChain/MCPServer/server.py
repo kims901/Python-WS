@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from vector_db import QdrantStorage
 from models import RAGChunkAndSrc, RAGUpsertResult, RAGSearchResult, RAGQueryResult
 from data_loader import embed_texts, load_and_split_pdf
+import sys
 
 # Configure logging for debugging
 logging.basicConfig(
@@ -29,6 +30,9 @@ class AppContext:
     rag_search_result: RAGSearchResult = None
     rag_query_result: RAGQueryResult = None
 
+app_context = AppContext(isPDFIngested=False, pdf_chunks=None)
+
+
 @asynccontextmanager
 async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
     """
@@ -36,32 +40,34 @@ async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
     Handles startup and shutdown lifecycle of the MCP server.
     """
     logger.info("🚀 Starting MCP server lifespan - startup phase")
-    app_context = AppContext(isPDFIngested=False, pdf_chunks=None)
+    
     
     try:
         # Startup: Load and process PDF
         
         try:
-            logger.info("📄 Loading PDF from PDF/Graph.pdf")
-            chunks = load_and_split_pdf("/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/MCP/LlamaIndex_Qdrant_RAG_Docker_LangChain/MCPServer/PDF/Graph.pdf")
-            app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
-            app_context.isPDFIngested = True
-            logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
+            if app_context.isPDFIngested == False:
+                logger.info("📄 Loading PDF from PDF/Graph.pdf")
+                chunks = load_and_split_pdf("/Users/home/Library/Mobile Documents/com~apple~CloudDocs/Data/AI Python/Python-WS/MCP/LlamaIndex_Qdrant_RAG_Docker_LangChain/MCPServer/PDF/Graph.pdf")
+                app_context.pdf_chunks = RAGChunkAndSrc(chunk=chunks, source_id="Graph.pdf")
+                
+                logger.info(f"✅ PDF loaded successfully. Found {len(chunks)} chunks.")
 
-            vecs = embed_texts(chunks)
-            logger.info(f"Generated {len(vecs)} embeddings")
+                vecs = embed_texts(chunks)
+                logger.info(f"Generated {len(vecs)} embeddings")
 
-            ids = [
-                str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{app_context.pdf_chunks.source_id}:{i}"))
-                for i in range(len(chunks))
-            ]
-            payload = [{"text": chunks[i], "source": app_context.pdf_chunks.source_id} for i in range(len(chunks))]
+                ids = [
+                    str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{app_context.pdf_chunks.source_id}:{i}"))
+                    for i in range(len(chunks))
+                ]
+                payload = [{"text": chunks[i], "source": app_context.pdf_chunks.source_id} for i in range(len(chunks))]
 
-            logger.info(f"Upserting {len(ids)} vectors to database")
-            db = QdrantStorage()
-            db.upsert(ids=ids, vector=vecs, payload=payload)
-            logger.info("Successfully upserted vectors to database")
-            app_context.rag_upsert_result = RAGUpsertResult(ingested=len(ids))
+                logger.info(f"Upserting {len(ids)} vectors to database")
+                db = QdrantStorage()
+                db.upsert(ids=ids, vector=vecs, payload=payload)
+                logger.info("Successfully upserted vectors to database")
+                app_context.rag_upsert_result = RAGUpsertResult(ingested=len(ids))
+                app_context.isPDFIngested = True
         except Exception as e:
             logger.error(f"❌ Failed to load PDF: {e}", exc_info=True)
             app_context.isPDFIngested = False
@@ -81,7 +87,6 @@ async def app_lifespan(server: FastMCP) -> AsyncGenerator[AppContext, None]:
         # Note: Do NOT yield here - that was the bug!
         logger.info("✅ MCP server shutdown complete.")
 
-
 mcp = FastMCP(
     name="RAGMCPServer",
     host="0.0.0.0",
@@ -100,9 +105,7 @@ async def query(ctx: Context[ServerSession, AppContext], question: str) -> str:
     return context_block
 
 
-if __name__ == "__main__":
-    import sys
-    
+if __name__ == "__main__":    
     # Enable debug logging if DEBUG environment variable is set
     if os.getenv("DEBUG", "false").lower() == "true":
         logging.getLogger().setLevel(logging.DEBUG)

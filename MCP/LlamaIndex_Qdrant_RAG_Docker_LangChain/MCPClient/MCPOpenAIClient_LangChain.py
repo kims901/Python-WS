@@ -77,19 +77,13 @@ class MCPOpenAIClient:
             }
         ]
 
-
         response = await agent.ainvoke({"messages": messages})
-
         ai_message = response["messages"][-1].content
-
         print(f"\nAgent: {ai_message}")
-
         return ai_message
 
-    
     async def cleanup(self):
         await self.exit_stack.aclose()
-
 
 async def main():
     client = MCPOpenAIClient()
