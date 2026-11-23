@@ -8,3 +8,6 @@
 **/qdrant_storage/**/raft_state.json
 **/qdrant_storage/**/wal/
 **/qdrant_storage/**/segments/
+**/__pycache__/
+**/.vscode/**
+**/.DS_Store
