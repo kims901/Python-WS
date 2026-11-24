@@ -1,6 +1,6 @@
 from agents import Agent, ModelSettings
 from dotenv import load_dotenv
-from aitools.tavilytool import web_search
+# from aitools.tavilytool import web_search
 import os
 
 load_dotenv(override=True)
@@ -14,4 +14,14 @@ Capture the main points and be succinct. Reply only with the summary.
 
 settings = ModelSettings(tool_choice="required")
 
-search_agent = Agent(name="Search Agent", instructions=INSTRUCTIONS, tools=[web_search], model=MODEL_NAME, model_settings=settings)
+# search_agent = Agent(name="Search Agent", instructions=INSTRUCTIONS, tools=[web_search], model=MODEL_NAME, model_settings=settings)
+
+
+def make_search_agent(tavily_server) -> Agent:
+    return Agent(
+        name="Search agent",
+        instructions=INSTRUCTIONS,
+        mcp_servers=[tavily_server],
+        model=MODEL_NAME,
+        model_settings=ModelSettings(tool_choice="required"),
+    )
