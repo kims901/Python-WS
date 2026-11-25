@@ -1,4 +1,4 @@
-from agents import Agent, ModelSettings
+from agents import Agent, ModelSettings, function_tool
 from dotenv import load_dotenv
 # from aitools.tavilytool import web_search
 import os
