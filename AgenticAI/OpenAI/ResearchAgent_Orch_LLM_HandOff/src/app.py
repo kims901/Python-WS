@@ -37,4 +37,4 @@ with gr.Blocks(title="Deep Research") as ui:
 
 
 if __name__ == "__main__":
-    ui.launch(css=CSS, js=JS, theme=Base(primary_hue="green"))
+    ui.launch(css=CSS, js=JS, theme=Base(primary_hue="purple"))
