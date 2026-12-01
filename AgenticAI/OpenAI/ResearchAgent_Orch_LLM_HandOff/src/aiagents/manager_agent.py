@@ -59,6 +59,6 @@ Follow these steps:
 
 """
 
-def create_manager_agent(tools) -> Agent:
-    return Agent(name="Research Manager", instructions=instructions, tools=tools, model=MODEL_NAME)
+def create_manager_agent(tools, handoffs) -> Agent:
+    return Agent(name="Research Manager", instructions=instructions, tools=tools, handoffs=handoffs, model=MODEL_NAME)
     
