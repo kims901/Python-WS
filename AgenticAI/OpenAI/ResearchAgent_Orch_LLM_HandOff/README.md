@@ -11,3 +11,7 @@ sdk_version: 6.14.0
 3. source .venv/bin/activate
 
 its deployed on https://dashboard.render.com/
+
+app url: https://deepresearch-rbes.onrender.com
+
+trace urls: https://platform.openai.com/logs?api=traces
