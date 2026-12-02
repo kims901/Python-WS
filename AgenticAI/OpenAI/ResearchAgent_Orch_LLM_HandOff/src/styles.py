@@ -703,6 +703,8 @@ JS = """
             trace.querySelectorAll(".dr-trace-tree details").forEach((span) => {
                 span.open = expanded;
             });
+            control.dataset.traceAction = expanded ? "collapse" : "expand";
+            control.textContent = expanded ? "Collapse all" : "Expand all";
         });
     }
     const focus = () => {

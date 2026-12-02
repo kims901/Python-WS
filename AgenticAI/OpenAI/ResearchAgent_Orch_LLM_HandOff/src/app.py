@@ -13,7 +13,6 @@ load_dotenv(override=True)
 async def run(query: str):
     async for traces, content, complete, trace_id in ResearchManager().run(query):
         if complete:
-            saved_report = content if not content.startswith("Research failed:") else gr.skip()
             state_label = "Failed" if content.startswith("Research failed:") else "Completed"
             yield (
                 traces,
@@ -24,11 +23,13 @@ async def run(query: str):
                 gr.update(visible=True, value="Hide trace"),
                 gr.update(visible=not content.startswith("Research failed:")),
                 True,
-                saved_report,
+                content if state_label == "Completed" else "",
                 gr.update(visible=False),
                 gr.update(interactive=True),
                 gr.update(interactive=True),
                 trace_id,
+                trace_id,
+                state_label,
             )
         else:
             yield (
@@ -40,11 +41,13 @@ async def run(query: str):
                 gr.update(visible=False, value="Hide trace"),
                 gr.update(visible=False),
                 True,
-                gr.skip(),
+                "",
                 gr.update(visible=True),
                 gr.update(interactive=False),
                 gr.update(interactive=False),
                 trace_id,
+                trace_id,
+                "In Progress",
             )
 
 
@@ -84,28 +87,38 @@ def cancel_research(trace_id: str | None):
         gr.update(visible=False),
         gr.update(interactive=True),
         gr.update(interactive=True),
+        trace_id or "",
+        "Cancelled",
     )
 
 
-def restore_report(saved_report: str | None):
+def restore_report(saved_report: str | None, saved_trace_id: str | None, saved_status: str | None):
+    trace_id = saved_trace_id or None
+    traces = render_trace(trace_id) if trace_id else '<div class="dr-trace-empty">Trace spans appear here while the investigation runs.</div>'
+    has_trace = bool(trace_id)
+    state_label = saved_status if saved_status in {"In Progress", "Completed", "Failed", "Cancelled"} else "Ready"
     if saved_report:
         return (
+            traces,
             saved_report,
             gr.update(visible=True),
             gr.update(visible=True),
             gr.update(visible=True, value="Hide trace"),
             gr.update(visible=True),
             True,
-            run_state_html("Completed"),
+            run_state_html(state_label),
+            trace_id,
         )
     return (
+        traces,
         "",
         gr.update(visible=True),
         gr.update(visible=False),
-        gr.update(visible=False),
+        gr.update(visible=has_trace, value="Hide trace"),
         gr.update(visible=False),
         True,
-        run_state_html("Ready"),
+        run_state_html(state_label),
+        trace_id,
     )
 
 
@@ -144,6 +157,8 @@ with gr.Blocks(title="Deep Research") as ui:
             report = gr.Markdown(elem_id="dr-report")
     trace_visible = gr.State(True)
     saved_report = gr.BrowserState(default_value="", storage_key="deep-research-report")
+    saved_trace_id = gr.BrowserState(default_value="", storage_key="deep-research-trace-id")
+    saved_status = gr.BrowserState(default_value="Ready", storage_key="deep-research-status")
     active_trace_id = gr.State(None)
 
     run_outputs = [
@@ -160,13 +175,15 @@ with gr.Blocks(title="Deep Research") as ui:
         run_button,
         query_textbox,
         active_trace_id,
+        saved_trace_id,
+        saved_status,
     ]
     run_click = run_button.click(run, inputs=query_textbox, outputs=run_outputs)
     run_submit = query_textbox.submit(run, inputs=query_textbox, outputs=run_outputs)
     cancel_button.click(
         cancel_research,
         inputs=active_trace_id,
-        outputs=[traces, trace_status, trace_panel, report_panel, toggle_trace_button, trace_visible, cancel_button, run_button, query_textbox],
+        outputs=[traces, trace_status, trace_panel, report_panel, toggle_trace_button, trace_visible, cancel_button, run_button, query_textbox, saved_trace_id, saved_status],
         cancels=[run_click, run_submit],
     )
     toggle_trace_button.click(
@@ -182,8 +199,8 @@ with gr.Blocks(title="Deep Research") as ui:
     )
     ui.load(
         restore_report,
-        inputs=saved_report,
-        outputs=[report, trace_panel, report_panel, toggle_trace_button, pdf_button, trace_visible, trace_status],
+        inputs=[saved_report, saved_trace_id, saved_status],
+        outputs=[traces, report, trace_panel, report_panel, toggle_trace_button, pdf_button, trace_visible, trace_status, active_trace_id],
     )
 
 

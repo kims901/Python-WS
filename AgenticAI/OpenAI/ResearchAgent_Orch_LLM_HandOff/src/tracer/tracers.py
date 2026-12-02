@@ -223,8 +223,6 @@ def render_trace(trace_id: str, show_spans: bool = True) -> str:
     tree_controls = (
         '<div class="dr-trace-tree-controls">'
         '<button type="button" data-trace-action="expand">Expand all</button>'
-        '<span>·</span>'
-        '<button type="button" data-trace-action="collapse">Collapse all</button>'
         '</div>'
     ) if finished and spans and show_spans else ""
     tree_html = f'<div class="dr-trace-tree">{content}</div>' if show_spans else ""
