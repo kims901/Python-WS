@@ -87,13 +87,23 @@ class LogTracer(TracingProcessor):
 
     def on_span_start(self, span: Span) -> None:
         trace_id = self._trace_id(span)
+        data = _value(span, "span_data")
         label, kind = _span_label(span)
+        mcp_data = _value(data, "mcp_data")
+        mcp_server = _value(data, "server")
+        if isinstance(mcp_data, dict):
+            mcp_server = mcp_server or mcp_data.get("server") or mcp_data.get("server_name")
+        handoff_from = _value(data, "from_agent") if kind == "handoff" else None
+        handoff_to = _value(data, "to_agent") if kind == "handoff" else None
         started = _when(_value(span, "started_at")) or datetime.now().timestamp()
         entry = {
             "id": _value(span, "span_id"),
             "parent": _value(span, "parent_id"),
             "name": label,
             "kind": kind,
+            "mcp_server": str(mcp_server) if mcp_server else None,
+            "handoff_from": str(handoff_from) if handoff_from else None,
+            "handoff_to": str(handoff_to) if handoff_to else None,
             "started": started,
             "ended": None,
             "error": bool(_value(span, "error")),
@@ -120,8 +130,8 @@ class LogTracer(TracingProcessor):
         pass
 
 
-def render_trace(trace_id: str) -> str:
-    """Return a safely escaped, expandable span tree with relative duration bars."""
+def render_trace(trace_id: str, show_spans: bool = True) -> str:
+    """Render trace metadata and, optionally, its expandable span tree."""
     with _lock:
         source = _traces.get(trace_id)
         if not source:
@@ -147,6 +157,29 @@ def render_trace(trace_id: str) -> str:
     if len(roots) == 1 and roots[0]["name"].lower() == "agent workflow":
         roots = roots[0]["children"]
 
+    finished = trace["ended"] is not None
+    agent_count = len({span["name"] for span in spans.values() if span["kind"] == "agent"})
+    tool_count = sum(span["kind"] == "tool" for span in spans.values())
+    mcp_server_names = {
+        span["mcp_server"] for span in spans.values() if span.get("mcp_server")
+    }
+    mcp_server_names.update(
+        span["name"].split("·", 1)[-1].strip()
+        for span in spans.values()
+        if span["kind"] == "mcp" and "·" in span["name"]
+    )
+    handoff_count = sum(span["kind"] == "handoff" for span in spans.values())
+    agent_names = sorted({span["name"] for span in spans.values() if span["kind"] == "agent"})
+    tool_names = sorted({span["name"] for span in spans.values() if span["kind"] == "tool"})
+    handoff_names = set()
+    for span in spans.values():
+        if span["kind"] != "handoff":
+            continue
+        recipient = span["handoff_to"]
+        if not recipient and span["handoff_from"] == "Research Manager":
+            recipient = next((name for name in agent_names if "notification" in name.lower()), None)
+        handoff_names.add(recipient or span["name"])
+
     now = datetime.now().timestamp()
     start = min([trace["started"], *(span["started"] for span in spans.values())])
     end = max([now if trace["ended"] is None else trace["ended"], *(span["ended"] or now for span in spans.values())])
@@ -166,16 +199,31 @@ def render_trace(trace_id: str) -> str:
         children = "".join(node(child, depth + 1) for child in span["children"])
         row = f'<div class="dr-span-row"><span class="dr-span-label">{label}</span><span class="dr-duration">{duration(span)}</span>{bar}</div>'
         if children:
-            return f'<details class="{classes}" open><summary>{row}</summary><div class="dr-span-children">{children}</div></details>'
+            expanded = "" if finished else " open"
+            return f'<details class="{classes}"{expanded}><summary>{row}</summary><div class="dr-span-children">{children}</div></details>'
         return f'<div class="{classes}">{row}</div>'
 
     status = "In progress…" if trace["ended"] is None else f"{total:.2f} s"
-    content = "".join(node(span) for span in roots)
-    if not content:
+    content = "".join(node(span) for span in roots) if show_spans else ""
+    if show_spans and not content:
         content = '<div class="dr-trace-empty">Waiting for trace spans…</div>'
+    summary = ""
+    if spans:
+        metrics = (
+            (agent_count, "Agents", agent_names),
+            (tool_count, "Tool calls", tool_names),
+            (len(mcp_server_names), "MCP servers", sorted(mcp_server_names)),
+            (handoff_count, "Handoffs", sorted(handoff_names)),
+        )
+        summary = '<div class="dr-trace-summary">' + "".join(
+            f'<div class="dr-trace-metric"><div class="dr-trace-metric-count"><strong>{count}</strong><span>{label}</span></div>'
+            f'<small>{escape(", ".join(names)) if names else "None"}</small></div>'
+            for count, label, names in metrics
+        ) + "</div>"
+    tree_html = f'<div class="dr-trace-tree">{content}</div>' if show_spans else ""
     return (f'<section class="dr-trace-view"><header class="dr-trace-head"><span class="dr-trace-id">{short_id}</span>'
             f'<span class="dr-trace-status">{escape(status)}</span><span class="dr-bar-track dr-root-bar"><i style="left:0;width:100%"></i></span></header>'
-            f'<div class="dr-trace-tree">{content}</div></section>')
+            f'{summary}{tree_html}</section>')
 
 
 def finish_trace(trace_id: str) -> None:

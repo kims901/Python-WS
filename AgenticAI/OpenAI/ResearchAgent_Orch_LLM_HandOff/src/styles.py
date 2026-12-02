@@ -59,10 +59,13 @@ CSS = """
 body, gradio-app, .gradio-container-wrapper {
     background-color: #08131c !important;
     background-image:
-        radial-gradient(ellipse 70% 40% at 50% -10%, rgba(13, 148, 136, 0.24), transparent 70%),
-        linear-gradient(rgba(45, 212, 191, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(45, 212, 191, 0.045) 1px, transparent 1px) !important;
-    background-size: auto, 40px 40px, 40px 40px !important;
+        radial-gradient(ellipse 70% 45% at 76% -8%, rgba(13, 148, 136, 0.2), transparent 72%),
+        radial-gradient(ellipse 48% 42% at 8% 22%, rgba(14, 116, 144, 0.1), transparent 75%),
+        linear-gradient(30deg, transparent 49.65%, rgba(45, 212, 191, 0.035) 50%, transparent 50.35%),
+        linear-gradient(150deg, transparent 49.65%, rgba(56, 189, 248, 0.03) 50%, transparent 50.35%),
+        radial-gradient(circle, rgba(94, 234, 212, 0.2) 1px, transparent 1.8px) !important;
+    background-size: auto, auto, 220px 190px, 220px 190px, 220px 190px !important;
+    background-position: center, center, 0 0, 0 0, 0 0 !important;
     background-attachment: fixed !important;
 }
 
@@ -208,8 +211,8 @@ body, gradio-app, .gradio-container-wrapper {
 
 /* === QUERY ROW === */
 .dr-query-row {
-    gap: 0 !important;
-    align-items: stretch !important;
+    gap: 8px !important;
+    align-items: center !important;
     background: var(--dr-surface) !important;
     border: 1px solid var(--dr-line) !important;
     border-radius: 14px !important;
@@ -236,13 +239,13 @@ body, gradio-app, .gradio-container-wrapper {
     color: var(--dr-text) !important;
     border: none !important;
     border-radius: 10px !important;
-    padding: 1rem 1.1rem !important;
-    font-size: 1.05rem !important;
+    padding: 0.75rem 0.95rem !important;
+    font-size: 0.9rem !important;
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace !important;
     box-shadow: none !important;
     line-height: 1.45 !important;
     resize: none !important;
-    min-height: 54px !important;
+    min-height: 50px !important;
     caret-color: var(--dr-purple-bright) !important;
 }
 
@@ -256,27 +259,59 @@ body, gradio-app, .gradio-container-wrapper {
     opacity: 1 !important;
 }
 
-#dr-run {
+#dr-run, #dr-run button, button#dr-run {
+    flex: 0 0 148px !important;
+    width: 148px !important;
+    height: 50px !important;
+    min-height: 50px !important;
     background: linear-gradient(135deg, var(--dr-purple-deep), var(--dr-purple)) !important;
     color: #ffffff !important;
     border: none !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
+    border-radius: 9px !important;
+    font-weight: 650 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.14em !important;
-    font-size: 0.82rem !important;
+    letter-spacing: 0.1em !important;
+    font-size: 0.76rem !important;
+    line-height: 1.2 !important;
     box-shadow: 0 0 22px var(--dr-glow) !important;
     transition: transform 0.1s, box-shadow 0.2s, filter 0.2s !important;
-    min-width: 150px !important;
-    padding: 1rem 1.5rem !important;
+    min-width: 148px !important;
+    padding: 0.6rem 0.8rem !important;
 }
 
-#dr-run:hover {
+#dr-run:hover, #dr-run button:hover, button#dr-run:hover {
     filter: brightness(1.15) !important;
     box-shadow: 0 0 28px rgba(94, 234, 212, 0.4) !important;
 }
 
-#dr-run:active { transform: scale(0.97) !important; }
+#dr-run:active, #dr-run button:active, button#dr-run:active { transform: scale(0.98) !important; }
+#dr-run:disabled, #dr-run button:disabled, button#dr-run:disabled {
+    opacity: 0.7 !important;
+    color: #d4e3e6 !important;
+    cursor: wait !important;
+}
+
+#dr-cancel, #dr-cancel button, button#dr-cancel {
+    flex: 0 0 142px !important;
+    width: 142px !important;
+    height: 50px !important;
+    min-width: 142px !important;
+    min-height: 50px !important;
+    padding: 0.55rem 0.7rem !important;
+    border: 1px solid rgba(248, 113, 113, 0.4) !important;
+    border-radius: 9px !important;
+    color: #fecaca !important;
+    background: rgba(127, 29, 29, 0.18) !important;
+    font-size: 0.76rem !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+}
+#dr-cancel:hover, #dr-cancel button:hover, button#dr-cancel:hover {
+    border-color: rgba(248, 113, 113, 0.75) !important;
+    background: rgba(127, 29, 29, 0.32) !important;
+}
 
 /* === EXAMPLES === */
 .dr-examples-label {
@@ -359,6 +394,7 @@ body, gradio-app, .gradio-container-wrapper {
 .dr-section-heading > :last-child { flex: 0 0 auto !important; width: auto !important; }
 .dr-section-heading .dr-examples-label { flex: 1 1 auto; margin: 0 !important; }
 .dr-section-heading .dr-examples-label::after { min-width: 2rem; }
+#dr-run-status { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; }
 .dr-run-state {
     display: inline-flex;
     align-items: center;
@@ -378,17 +414,19 @@ body, gradio-app, .gradio-container-wrapper {
 .dr-run-state.is-active i { animation: dr-status-blink 1.2s ease-in-out infinite; }
 .dr-run-state.is-complete { color: var(--dr-ok); border-color: rgba(52, 211, 153, 0.35); }
 .dr-run-state.is-failed { color: #ff8d8d; border-color: rgba(255, 141, 141, 0.4); }
+.dr-run-state.is-cancelled { color: #fbbf77; border-color: rgba(251, 191, 119, 0.4); }
 .dr-run-state.is-ready { color: var(--dr-muted); }
 @keyframes dr-status-blink { 50% { opacity: 0.25; } }
 #dr-toggle-trace {
-    align-self: flex-end !important;
-    flex: 0 0 auto !important;
-    width: fit-content !important;
+    align-self: center !important;
+    flex: 0 0 140px !important;
+    width: 140px !important;
     margin: 0 !important;
 }
 #dr-toggle-trace, #dr-toggle-trace button, button#dr-toggle-trace {
-    width: auto !important;
-    min-width: 132px !important;
+    flex: 0 0 140px !important;
+    width: 140px !important;
+    min-width: 140px !important;
     min-height: 40px !important;
     padding: 0.55rem 1rem !important;
     border: 1px solid var(--dr-line) !important;
@@ -428,6 +466,25 @@ body, gradio-app, .gradio-container-wrapper {
     padding: 0.55rem 1rem;
 }
 .dr-trace-head { border-bottom: 1px solid var(--dr-line-soft); }
+.dr-trace-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--dr-line-soft);
+    background: rgba(18, 41, 54, 0.58);
+}
+.dr-trace-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-width: 0;
+}
+.dr-trace-metric-count { display: flex; align-items: baseline; gap: 0.45rem; }
+.dr-trace-metric strong { color: var(--dr-purple-bright); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.dr-trace-metric-count span { color: var(--dr-text); font-size: 0.76rem; font-weight: 600; }
+.dr-trace-metric small { color: var(--dr-muted); font-size: 0.66rem; line-height: 1.4; overflow-wrap: anywhere; }
 .dr-trace-id { font: 0.82rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dr-muted); }
 .dr-trace-status, .dr-duration { color: var(--dr-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dr-trace-status { font-size: 0.85rem; }
@@ -584,7 +641,12 @@ footer { display: none !important; }
     .dr-query-row { flex-direction: column !important; }
     .dr-section-heading { gap: 0.5rem !important; }
     .dr-run-state { padding: 0.3rem 0.5rem; font-size: 0.66rem; }
-    #dr-run { width: 100% !important; }
+    #dr-run, #dr-run button, button#dr-run,
+    #dr-cancel, #dr-cancel button, button#dr-cancel {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+    }
+    .dr-trace-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 0.4rem; padding: 0.7rem; }
     .dr-trace-head, .dr-span-row { grid-template-columns: minmax(110px, 1fr) 72px; gap: 8px; padding: 0.55rem 0.7rem; }
     .dr-bar-track { grid-column: 1 / -1; }
     .dr-span-children { padding-left: 0.7rem; margin-left: 0.6rem; }

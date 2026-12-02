@@ -16,10 +16,10 @@ add_trace_processor(LogTracer())
 class ResearchManager:
 
     async def run(self, query: str):
-        """Yield (trace HTML, status or report, complete) updates during a run."""
+        """Yield (trace HTML, status or report, complete, trace ID) updates."""
         trace_id = make_trace_id()
         with trace("Research trace", trace_id=trace_id):
-            yield render_trace(trace_id), "Starting research...", False
+            yield render_trace(trace_id), "Starting research...", False, trace_id
 
             async def execute_research():
                 async with create_tavily_server() as tavily:
@@ -44,7 +44,7 @@ class ResearchManager:
             task = asyncio.create_task(execute_research())
             try:
                 while not task.done():
-                    yield render_trace(trace_id), "Research in progress...", False
+                    yield render_trace(trace_id), "Research in progress...", False, trace_id
                     await asyncio.wait({task}, timeout=0.4)
             finally:
                 if not task.done():
@@ -58,10 +58,10 @@ class ResearchManager:
                 report = task.result()
             except Exception as exc:
                 finish_trace(trace_id)
-                yield render_trace(trace_id), f"Research failed: {exc}", True
+                yield render_trace(trace_id), f"Research failed: {exc}", True, trace_id
                 return
 
             finish_trace(trace_id)
-            yield render_trace(trace_id), report.final_output, True
+            yield render_trace(trace_id), report.final_output, True, trace_id
 
 

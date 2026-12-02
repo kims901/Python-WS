@@ -2,6 +2,7 @@ import gradio as gr
 from dotenv import load_dotenv
 from research_manager import ResearchManager
 from styles import CSS, JS, EXAMPLES, HEADER_HTML
+from tracer.tracers import finish_trace, render_trace
 from gradio.themes import Base
 
 
@@ -9,7 +10,7 @@ load_dotenv(override=True)
 
 
 async def run(query: str):
-    async for traces, content, complete in ResearchManager().run(query):
+    async for traces, content, complete, trace_id in ResearchManager().run(query):
         if complete:
             saved_report = content if not content.startswith("Research failed:") else gr.skip()
             state_label = "Failed" if content.startswith("Research failed:") else "Completed"
@@ -17,11 +18,15 @@ async def run(query: str):
                 traces,
                 run_state_html(state_label),
                 content,
-                gr.update(visible=False),
                 gr.update(visible=True),
-                gr.update(visible=True, value="Show trace"),
-                False,
+                gr.update(visible=True),
+                gr.update(visible=True, value="Hide trace"),
+                True,
                 saved_report,
+                gr.update(visible=False),
+                gr.update(interactive=True),
+                gr.update(interactive=True),
+                trace_id,
             )
         else:
             yield (
@@ -30,25 +35,52 @@ async def run(query: str):
                 "",
                 gr.update(visible=True),
                 gr.update(visible=False),
-                gr.update(visible=False),
+                gr.update(visible=False, value="Hide trace"),
                 True,
                 gr.skip(),
+                gr.update(visible=True),
+                gr.update(interactive=False),
+                gr.update(interactive=False),
+                trace_id,
             )
 
 
 def run_state_html(label: str, active: bool = False) -> str:
     if active:
         return '<span class="dr-run-state is-active"><i></i>In Progress</span>'
-    state_class = "is-failed" if label == "Failed" else "is-complete" if label == "Completed" else "is-ready"
+    state_class = {
+        "Failed": "is-failed",
+        "Completed": "is-complete",
+        "Cancelled": "is-cancelled",
+    }.get(label, "is-ready")
     return f'<span class="dr-run-state {state_class}">{label}</span>'
 
 
-def toggle_trace(is_visible: bool):
+def toggle_trace(is_visible: bool, trace_id: str | None):
     show_trace = not is_visible
     return (
-        gr.update(visible=show_trace),
+        render_trace(trace_id, show_spans=show_trace) if trace_id else '<div class="dr-trace-empty">No trace is available.</div>',
         gr.update(value="Hide trace" if show_trace else "Show trace"),
         show_trace,
+    )
+
+
+def cancel_research(trace_id: str | None):
+    if trace_id:
+        finish_trace(trace_id)
+        traces = render_trace(trace_id)
+    else:
+        traces = '<div class="dr-trace-empty">Research cancelled.</div>'
+    return (
+        traces,
+        run_state_html("Cancelled"),
+        gr.update(visible=True),
+        gr.update(visible=False),
+        gr.update(visible=True, value="Hide trace"),
+        True,
+        gr.update(visible=False),
+        gr.update(interactive=True),
+        gr.update(interactive=True),
     )
 
 
@@ -56,10 +88,10 @@ def restore_report(saved_report: str | None):
     if saved_report:
         return (
             saved_report,
-            gr.update(visible=False),
             gr.update(visible=True),
-            gr.update(visible=True, value="Show trace"),
-            False,
+            gr.update(visible=True),
+            gr.update(visible=True, value="Hide trace"),
+            True,
             run_state_html("Completed"),
         )
     return (
@@ -85,6 +117,7 @@ with gr.Blocks(title="Deep Research") as ui:
             scale=5,
         )
         run_button = gr.Button("Investigate", variant="primary", elem_id="dr-run", scale=1)
+        cancel_button = gr.Button("Cancel research", variant="secondary", visible=False, elem_id="dr-cancel")
 
     gr.HTML('<div class="dr-examples-label">Try one</div>')
     gr.Examples(examples=EXAMPLES, inputs=query_textbox, elem_id="dr-examples")
@@ -94,6 +127,7 @@ with gr.Blocks(title="Deep Research") as ui:
             with gr.Row(elem_classes="dr-section-heading"):
                 gr.HTML('<div class="dr-examples-label">Trace</div>')
                 trace_status = gr.HTML(run_state_html("Ready"), elem_id="dr-run-status")
+                toggle_trace_button = gr.Button("Hide trace", visible=False, elem_id="dr-toggle-trace")
             traces = gr.HTML(
                 value='<div class="dr-trace-empty">Trace spans appear here while the investigation runs.</div>',
                 elem_id="dr-traces",
@@ -101,18 +135,37 @@ with gr.Blocks(title="Deep Research") as ui:
         with gr.Column(elem_classes="dr-report-panel", visible=False) as report_panel:
             with gr.Row(elem_classes="dr-section-heading"):
                 gr.HTML('<div class="dr-examples-label">Research report</div>')
-                toggle_trace_button = gr.Button("Show trace", visible=False, elem_id="dr-toggle-trace")
             report = gr.Markdown(elem_id="dr-report")
     trace_visible = gr.State(True)
     saved_report = gr.BrowserState(default_value="", storage_key="deep-research-report")
+    active_trace_id = gr.State(None)
 
-    run_outputs = [traces, trace_status, report, trace_panel, report_panel, toggle_trace_button, trace_visible, saved_report]
-    run_button.click(run, inputs=query_textbox, outputs=run_outputs)
-    query_textbox.submit(run, inputs=query_textbox, outputs=run_outputs)
+    run_outputs = [
+        traces,
+        trace_status,
+        report,
+        trace_panel,
+        report_panel,
+        toggle_trace_button,
+        trace_visible,
+        saved_report,
+        cancel_button,
+        run_button,
+        query_textbox,
+        active_trace_id,
+    ]
+    run_click = run_button.click(run, inputs=query_textbox, outputs=run_outputs)
+    run_submit = query_textbox.submit(run, inputs=query_textbox, outputs=run_outputs)
+    cancel_button.click(
+        cancel_research,
+        inputs=active_trace_id,
+        outputs=[traces, trace_status, trace_panel, report_panel, toggle_trace_button, trace_visible, cancel_button, run_button, query_textbox],
+        cancels=[run_click, run_submit],
+    )
     toggle_trace_button.click(
         toggle_trace,
-        inputs=trace_visible,
-        outputs=[trace_panel, toggle_trace_button, trace_visible],
+        inputs=[trace_visible, active_trace_id],
+        outputs=[traces, toggle_trace_button, trace_visible],
     )
     ui.load(
         restore_report,
