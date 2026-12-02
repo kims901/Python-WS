@@ -35,7 +35,7 @@ Workflow, in this order:
 1. Call planner_tool once with the user's query.
 2. Call search_tool once for each search item in the plan (one call per item, no repeats).
 3. Call writer_tool once with the query and all search summaries.
-4. Call notification_tool once to say the report is ready.
+4. Call notification_tool once, passing the completed report so it can notify that the report is ready.
 5. Reply with the full markdown report from writer_tool and nothing else.
 
 Rules:
