@@ -4,6 +4,7 @@ from research_manager import ResearchManager
 from styles import CSS, JS, EXAMPLES, HEADER_HTML
 from tracer.tracers import finish_trace, render_trace
 from gradio.themes import Base
+from pdf_export import create_report_pdf
 
 
 load_dotenv(override=True)
@@ -21,6 +22,7 @@ async def run(query: str):
                 gr.update(visible=True),
                 gr.update(visible=True),
                 gr.update(visible=True, value="Hide trace"),
+                gr.update(visible=not content.startswith("Research failed:")),
                 True,
                 saved_report,
                 gr.update(visible=False),
@@ -36,6 +38,7 @@ async def run(query: str):
                 gr.update(visible=True),
                 gr.update(visible=False),
                 gr.update(visible=False, value="Hide trace"),
+                gr.update(visible=False),
                 True,
                 gr.skip(),
                 gr.update(visible=True),
@@ -91,12 +94,14 @@ def restore_report(saved_report: str | None):
             gr.update(visible=True),
             gr.update(visible=True),
             gr.update(visible=True, value="Hide trace"),
+            gr.update(visible=True),
             True,
             run_state_html("Completed"),
         )
     return (
         "",
         gr.update(visible=True),
+        gr.update(visible=False),
         gr.update(visible=False),
         gr.update(visible=False),
         True,
@@ -135,6 +140,7 @@ with gr.Blocks(title="Deep Research") as ui:
         with gr.Column(elem_classes="dr-report-panel", visible=False) as report_panel:
             with gr.Row(elem_classes="dr-section-heading"):
                 gr.HTML('<div class="dr-examples-label">Research report</div>')
+                pdf_button = gr.DownloadButton("Download PDF", visible=False, size="sm", elem_id="dr-download-pdf")
             report = gr.Markdown(elem_id="dr-report")
     trace_visible = gr.State(True)
     saved_report = gr.BrowserState(default_value="", storage_key="deep-research-report")
@@ -147,6 +153,7 @@ with gr.Blocks(title="Deep Research") as ui:
         trace_panel,
         report_panel,
         toggle_trace_button,
+        pdf_button,
         trace_visible,
         saved_report,
         cancel_button,
@@ -167,10 +174,16 @@ with gr.Blocks(title="Deep Research") as ui:
         inputs=[trace_visible, active_trace_id],
         outputs=[traces, toggle_trace_button, trace_visible],
     )
+    pdf_button.click(
+        create_report_pdf,
+        inputs=saved_report,
+        outputs=pdf_button,
+        show_progress="minimal",
+    )
     ui.load(
         restore_report,
         inputs=saved_report,
-        outputs=[report, trace_panel, report_panel, toggle_trace_button, trace_visible, trace_status],
+        outputs=[report, trace_panel, report_panel, toggle_trace_button, pdf_button, trace_visible, trace_status],
     )
 
 

@@ -442,6 +442,24 @@ body, gradio-app, .gradio-container-wrapper {
     border-color: var(--dr-purple) !important;
     background: var(--dr-surface-2) !important;
 }
+#dr-download-pdf, #dr-download-pdf button, button#dr-download-pdf {
+    flex: 0 0 126px !important;
+    width: 126px !important;
+    min-width: 126px !important;
+    min-height: 38px !important;
+    padding: 0.45rem 0.7rem !important;
+    border: 1px solid var(--dr-line) !important;
+    border-radius: 8px !important;
+    color: var(--dr-text) !important;
+    background: var(--dr-surface) !important;
+    box-shadow: none !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+}
+#dr-download-pdf:hover, #dr-download-pdf button:hover, button#dr-download-pdf:hover {
+    border-color: var(--dr-purple) !important;
+    background: var(--dr-surface-2) !important;
+}
 .dr-trace-view {
     max-height: 78vh;
     overflow: auto;
@@ -485,6 +503,24 @@ body, gradio-app, .gradio-container-wrapper {
 .dr-trace-metric strong { color: var(--dr-purple-bright); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .dr-trace-metric-count span { color: var(--dr-text); font-size: 0.76rem; font-weight: 600; }
 .dr-trace-metric small { color: var(--dr-muted); font-size: 0.66rem; line-height: 1.4; overflow-wrap: anywhere; }
+.dr-trace-tree-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 1rem 0.2rem;
+    color: var(--dr-muted);
+    font-size: 0.72rem;
+}
+.dr-trace-tree-controls button {
+    padding: 0 !important;
+    border: 0 !important;
+    color: var(--dr-purple-bright) !important;
+    background: transparent !important;
+    font-size: inherit !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+}
+.dr-trace-tree-controls button:hover { color: var(--dr-text) !important; text-decoration: underline; }
 .dr-trace-id { font: 0.82rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dr-muted); }
 .dr-trace-status, .dr-duration { color: var(--dr-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dr-trace-status { font-size: 0.85rem; }
@@ -655,6 +691,20 @@ footer { display: none !important; }
 
 JS = """
 () => {
+    if (!window.__drTraceControlsBound) {
+        window.__drTraceControlsBound = true;
+        document.addEventListener("click", (event) => {
+            const control = event.target.closest("[data-trace-action]");
+            if (!control) return;
+            event.preventDefault();
+            const trace = control.closest(".dr-trace-view");
+            if (!trace) return;
+            const expanded = control.dataset.traceAction === "expand";
+            trace.querySelectorAll(".dr-trace-tree details").forEach((span) => {
+                span.open = expanded;
+            });
+        });
+    }
     const focus = () => {
         const el = document.querySelector("#dr-query textarea, #dr-query input");
         if (el) { el.focus(); return true; }

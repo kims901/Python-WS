@@ -220,10 +220,17 @@ def render_trace(trace_id: str, show_spans: bool = True) -> str:
             f'<small>{escape(", ".join(names)) if names else "None"}</small></div>'
             for count, label, names in metrics
         ) + "</div>"
+    tree_controls = (
+        '<div class="dr-trace-tree-controls">'
+        '<button type="button" data-trace-action="expand">Expand all</button>'
+        '<span>·</span>'
+        '<button type="button" data-trace-action="collapse">Collapse all</button>'
+        '</div>'
+    ) if finished and spans and show_spans else ""
     tree_html = f'<div class="dr-trace-tree">{content}</div>' if show_spans else ""
     return (f'<section class="dr-trace-view"><header class="dr-trace-head"><span class="dr-trace-id">{short_id}</span>'
             f'<span class="dr-trace-status">{escape(status)}</span><span class="dr-bar-track dr-root-bar"><i style="left:0;width:100%"></i></span></header>'
-            f'{summary}{tree_html}</section>')
+            f'{summary}{tree_controls}{tree_html}</section>')
 
 
 def finish_trace(trace_id: str) -> None:

@@ -30,10 +30,7 @@ class ResearchManager:
                         plannertool = planner_agent.as_tool(tool_name="planner_tool", tool_description="Given a user query, come up with a set of web searches")
                         searchtool = search_agent.as_tool(tool_name="search_tool", tool_description="Given a search term, you search the web for that term and produce a concise summary of the results")
                         writertool = writer_agent.as_tool(tool_name="writer_tool", tool_description="writing a cohesive report for a research query")
-                        notificationtool = notification_agent.as_tool(
-                            tool_name="notification_tool",
-                            tool_description="Send a notification that the completed research report is ready.",
-                        )
+
 
                         tools = [plannertool, searchtool, writertool]
                         handoffs = [notification_agent]
