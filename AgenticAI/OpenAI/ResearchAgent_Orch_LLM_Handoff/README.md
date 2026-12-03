@@ -3,8 +3,10 @@ title: Deep Research
 emoji: 🔎
 colorFrom: blue
 colorTo: green
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 6.32.0
+python_version: "3.12"
+app_file: src/app.py
 pinned: false
 short_description: Agentic web research with live traces and PDF export
 ---
