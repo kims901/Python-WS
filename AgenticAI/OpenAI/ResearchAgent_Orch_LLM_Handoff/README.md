@@ -1,3 +1,14 @@
+---
+title: Deep Research
+emoji: 🔎
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Agentic web research with live traces and PDF export
+---
+
 # Deep Research
 
 A Gradio app that researches a question with OpenAI agents, Tavily web search, and a live trace view. Completed reports can be downloaded as PDFs.

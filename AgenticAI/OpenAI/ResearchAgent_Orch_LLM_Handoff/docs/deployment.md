@@ -25,3 +25,34 @@ Optional settings:
 - `HOW_MANY_SEARCHES` — number of search queries planned; defaults to `3`.
 
 The deployment also needs Python 3.12+ and Node.js/npm because Tavily and Pushover run as `npx`-launched MCP servers.
+
+## Local run
+
+```bash
+# Build the image (repeat after changing code or dependencies)
+docker build -t deepresearch .
+
+# Run it
+docker run --rm -p 7860:7860 --env-file .env --name deepresearch deepresearch
+```
+
+Then open `http://localhost:7860`.
+
+## Hugging Face Spaces (Docker)
+
+The `Dockerfile` in the project root builds an image with Python 3.12 and Node.js 22 and starts Gradio on `0.0.0.0:7860`. The YAML header at the top of `README.md` (`sdk: docker`, `app_port: 7860`) is the Space configuration.
+
+1. Create a Space at [huggingface.co/new-space](https://huggingface.co/new-space): choose **Docker** → **Blank** template, and the free CPU hardware. Make it **Private** unless you add access control, because every run spends your OpenAI and Tavily credits.
+2. In the Space's **Settings → Variables and secrets**, add `OPENAI_API_KEY`, `TAVILY_API_KEY`, `PUSHOVER_TOKEN`, and `PUSHOVER_USER` as **secrets**. Optionally add `DEFAULT_MODEL_NAME` and `HOW_MANY_SEARCHES` as variables.
+3. From the project folder, sign in with a write token and upload the files (the excludes keep `.env` and local folders out of the Space):
+
+   ```bash
+   hf auth login
+   hf upload <hf-username>/<space-name> . . --repo-type=space \
+     --exclude ".env" ".venv/*" "build/*" "**/__pycache__/*" "**/.DS_Store" \
+     --commit-message "Deploy Deep Research"
+   ```
+
+4. Watch the **Logs** tab while the image builds. When the status turns **Running**, the app is at `https://<hf-username>-<space-name>.hf.space`.
+
+To redeploy after changes, run the same `hf upload` command. Free Spaces sleep after a period of inactivity and wake on the next visit. The MCP packages are downloaded by `npx` on the first research run after each start, so that run takes a few seconds longer.

@@ -13,7 +13,8 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - `src/tracing/log_tracer.py` — in-memory OpenAI trace collection and HTML timeline rendering.
 - `src/pdf_export.py` — Markdown-to-ReportLab PDF conversion.
 - `src/ui_assets.py` — Gradio header HTML, CSS, browser JavaScript, and example queries.
-- `docs/deployment.md` — Render links and deployment environment configuration.
+- `docs/deployment.md` — Render and Hugging Face Spaces deployment and environment configuration.
+- `Dockerfile` — container image (Python 3.12 + Node.js 22) used for Hugging Face Spaces; the `README.md` YAML header is the Space config.
 - `docs/linkedin-post.md` — LinkedIn announcement; diagrams and screenshot live in `docs/images/`.
 
 ## Development workflow

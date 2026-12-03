@@ -601,6 +601,8 @@ body, gradio-app, .gradio-container-wrapper {
 }
 
 #dr-report p { line-height: 1.7; color: var(--dr-text); }
+#dr-report strong, #dr-report b { color: #ffffff !important; font-weight: 700; }
+#dr-report em, #dr-report i { color: var(--dr-text) !important; }
 
 #dr-report a {
     color: var(--dr-purple-bright);
