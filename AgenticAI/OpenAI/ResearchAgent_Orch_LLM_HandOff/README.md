@@ -40,6 +40,6 @@ The Research Manager coordinates the planning, research, writing, and notificati
 
 ## Notes
 
-- Refreshing the page restores the saved report and trace ID in that browser. Trace spans are kept in server memory, so they are available while the app process remains running.
+- Refreshing the page restores the saved report and trace ID in that browser. Trace spans are kept in server memory. Starting a new research run clears finished traces (runs still in progress are kept), and a server restart clears them all.
 - The trace view includes agent/tool/MCP summaries, span timings, and expand/collapse controls.
 - The app uses `.env` for local configuration; keep API credentials private.

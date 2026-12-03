@@ -71,6 +71,10 @@ class LogTracer(TracingProcessor):
     def on_trace_start(self, trace: Trace) -> None:
         trace_id = self._trace_id(trace)
         with _lock:
+            # A new research run clears finished traces. Runs still in progress
+            # (for example another visitor's) are kept so their live view keeps working.
+            for old_id in [key for key, item in _traces.items() if item["ended"] is not None]:
+                del _traces[old_id]
             _traces[trace_id] = {
                 "id": trace_id,
                 "name": _value(trace, "name", "Research trace"),
@@ -135,7 +139,9 @@ def render_trace(trace_id: str, show_spans: bool = True) -> str:
     with _lock:
         source = _traces.get(trace_id)
         if not source:
-            return '<div class="dr-trace-empty">Waiting for trace spans…</div>'
+            # New runs register their trace before the first render, so a missing
+            # trace was cleared by a later run or lost in a server restart.
+            return '<div class="dr-trace-empty">This trace is no longer available. Traces are cleared when a new research run starts.</div>'
         # Rebuild each child list for this render. Reusing the stored lists makes
         # every polling refresh append the same spans again, causing duplicates.
         trace = {

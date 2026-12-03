@@ -31,7 +31,7 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - The Notification agent is a handoff, so the run's `final_output` is the notification confirmation, not the report. The report shown to the user is captured from `writer_tool` through its `custom_output_extractor`.
 - Planner output is represented by `WebSearchPlan`/`WebSearchItem`; report output is represented by `ReportData`. Preserve these schemas and the manager's tool/handoff wiring when changing the workflow.
 - MCP servers are context-managed inside the research task. Keep their lifetime around all agent calls that use them, and pass credentials through the server environment.
-- Trace data is process-local and held in memory. The browser persists the report and trace ID, but trace spans are not durable across server restarts.
+- Trace data is process-local and held in memory. `LogTracer.on_trace_start` clears finished traces whenever a new run starts and keeps in-progress ones. The browser persists the report and trace ID, but trace spans are not durable across new runs or server restarts.
 - The UI generator's yielded tuple positions must continue to match `run_outputs` in `src/app.py`. Update both together when changing streamed UI state.
 - PDF generation supports common Markdown constructs, not the full Markdown specification. Preserve HTML escaping and URL-scheme checks in `src/pdf_export.py` when extending formatting support.
 - `src/styles.py` contains a large embedded CSS/JavaScript UI surface. Keep browser selectors and Gradio element IDs synchronized with `src/app.py`.
