@@ -2,6 +2,8 @@
 
 A Gradio app that researches a question with OpenAI agents, Tavily web search, and a live trace view. Completed reports can be downloaded as PDFs.
 
+![Deep Research app showing a completed run with its trace summary](docs/images/app-screenshot.png)
+
 ## Run locally
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and Node.js/npm for the MCP servers.
@@ -13,7 +15,7 @@ uv pip install -r requirements.txt
 python src/app.py
 ```
 
-Create a `.env` file with these values before starting a research run:
+Copy `.env.example` to `.env` and fill in these values before starting a research run:
 
 ```env
 OPENAI_API_KEY=...
@@ -26,17 +28,17 @@ HOW_MANY_SEARCHES=3
 
 The app runs at `http://127.0.0.1:7860` by default.
 
-Deployment links and production configuration are in [deployment.md](deployment.md).
+Deployment links and production configuration are in [deployment.md](docs/deployment.md).
 
 ## Agent collaboration
 
 The Research Manager coordinates the planning, research, writing, and notification steps. Planner, Search, and Writer are called as manager tools; the planner produces `HOW_MANY_SEARCHES` queries (3 by default), and Search runs once per query. Notification is an agent handoff.
 
-![Agent collaboration: the Research Manager coordinates planning, search, writing, and notification](docs/agent-collaboration.png)
+![Agent collaboration: the Research Manager coordinates planning, search, writing, and notification](docs/images/agent-collaboration.png)
 
 ## Request lifecycle
 
-![Research request lifecycle from submission through report and PDF delivery](docs/research-lifecycle.png)
+![Research request lifecycle from submission through report and PDF delivery](docs/images/research-lifecycle.png)
 
 ## Notes
 

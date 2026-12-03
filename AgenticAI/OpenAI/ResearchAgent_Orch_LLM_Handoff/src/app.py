@@ -1,8 +1,8 @@
 import gradio as gr
 from dotenv import load_dotenv
 from research_manager import ResearchManager
-from styles import CSS, JS, EXAMPLES, HEADER_HTML
-from tracer.tracers import finish_trace, render_trace
+from ui_assets import CSS, JS, EXAMPLES, HEADER_HTML
+from tracing.log_tracer import finish_trace, render_trace
 from gradio.themes import Base
 from pdf_export import create_report_pdf
 
