@@ -1,4 +1,4 @@
-# Image for Hugging Face Spaces (Docker SDK). Also works on other container hosts.
+# Container image for running the app locally with Docker; also works on container hosts.
 FROM python:3.12-slim-bookworm
 
 # Node.js/npm/npx are needed at runtime: the Tavily and Pushover MCP servers start through npx.
@@ -7,7 +7,7 @@ COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/nod
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-# Spaces run the container as UID 1000; npx needs a writable home for its cache.
+# Run as a non-root user; npx needs a writable home for its cache.
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user \

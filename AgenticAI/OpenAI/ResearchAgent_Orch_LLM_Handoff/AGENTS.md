@@ -13,8 +13,8 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - `src/tracing/log_tracer.py` — in-memory OpenAI trace collection and HTML timeline rendering.
 - `src/pdf_export.py` — Markdown-to-ReportLab PDF conversion.
 - `src/ui_assets.py` — Gradio header HTML, CSS, browser JavaScript, and example queries.
-- `docs/deployment.md` — Render and Hugging Face Spaces deployment and environment configuration.
-- `Dockerfile` — container image (Python 3.12 + Node.js 22) for local or other container hosts. Hugging Face Spaces use the Gradio SDK; the `README.md` YAML header is the Space config.
+- `docs/deployment.md` — Render deployment and environment configuration.
+- `Dockerfile` — container image (Python 3.12 + Node.js 22) for running locally with Docker. Render deploys from `src/` with `src/requirements.txt`, not from this image.
 - `docs/linkedin-post.md` — LinkedIn announcement; diagrams and screenshot live in `docs/images/`.
 
 ## Development workflow
@@ -23,7 +23,7 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - Install the project dependencies with `uv sync`. The app can be started with `uv run python src/app.py`.
 - Tavily and Pushover servers are started through `npx`; Node.js/npm must be available at runtime.
 - Configure `OPENAI_API_KEY`, `TAVILY_API_KEY`, `PUSHOVER_TOKEN`, and `PUSHOVER_USER` in the environment or local `.env` (template: `.env.example`). Optional settings are `DEFAULT_MODEL_NAME` and `HOW_MANY_SEARCHES`. Never commit secrets.
-- `pyproject.toml` defines the runtime dependencies; `requirements.txt` lists the same packages for local pip installs, and `src/requirements.txt` is the copy Render builds from (its Root Directory is `src/`). Keep them in sync and run `uv lock` after changing `pyproject.toml`. The one intended difference: the root `requirements.txt` also lists `nodejs-wheel`, which supplies Node.js 22+ on the Hugging Face Gradio Space. Keep the README `sdk_version` in step with the Gradio version in `uv.lock`.
+- `pyproject.toml` defines the runtime dependencies; `requirements.txt` lists the same packages for local pip installs, and `src/requirements.txt` is the copy Render builds from (its Root Directory is `src/`). Keep them in sync and run `uv lock` after changing `pyproject.toml`.
 - The Tavily and Pushover MCP packages are pinned to specific npm versions in `src/mcp_servers/`. Upgrade them deliberately and test a full run.
 - There is currently no dedicated test suite or configured lint command. For changes, prefer focused validation of the affected behavior and report clearly which checks were run. Do not invent test commands.
 

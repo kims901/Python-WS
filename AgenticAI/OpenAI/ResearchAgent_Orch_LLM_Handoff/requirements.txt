@@ -4,5 +4,3 @@ openai-agents>=0.15.1
 pydantic>=2.13.3
 python-dotenv>=1.2.2
 reportlab>=5.1.3
-# Node.js 22+ (node/npm/npx) for the MCP servers on Hugging Face Gradio Spaces
-nodejs-wheel>=22
