@@ -1,17 +1,45 @@
----
-title: deep_research
-app_file: app.py
-sdk: gradio
-sdk_version: 6.14.0
----
+# Deep Research
 
-# How to run this:
-1. uv venv
-2. uv pip install -r requirements.txt
-3. source .venv/bin/activate
+A Gradio app that researches a question with OpenAI agents, Tavily web search, and a live trace view. Completed reports can be downloaded as PDFs.
 
-its deployed on https://dashboard.render.com/
+## Run locally
 
-app url: https://deepresearch-rbes.onrender.com
+Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and Node.js/npm for the MCP servers.
 
-trace urls: https://platform.openai.com/logs?api=traces
+```bash
+uv venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+python src/app.py
+```
+
+Create a `.env` file with these values before starting a research run:
+
+```env
+OPENAI_API_KEY=...
+TAVILY_API_KEY=...
+PUSHOVER_TOKEN=...
+PUSHOVER_USER=...
+DEFAULT_MODEL_NAME=gpt-5.4-mini
+HOW_MANY_SEARCHES=1
+```
+
+The app runs at `http://127.0.0.1:7860` by default.
+
+Deployment links and production configuration are in [deployment.md](deployment.md).
+
+## Agent collaboration
+
+The Research Manager coordinates the planning, research, writing, and notification steps. Planner, Search, and Writer are called as manager tools. Notification is an agent handoff.
+
+![Agent collaboration: the Research Manager coordinates planning, search, writing, and notification](docs/agent-collaboration.png)
+
+## Request lifecycle
+
+![Research request lifecycle from submission through report and PDF delivery](docs/research-lifecycle.png)
+
+## Notes
+
+- Refreshing the page restores the saved report and trace ID in that browser. Trace spans are kept in server memory, so they are available while the app process remains running.
+- The trace view includes agent/tool/MCP summaries, span timings, and expand/collapse controls.
+- The app uses `.env` for local configuration; keep API credentials private.
