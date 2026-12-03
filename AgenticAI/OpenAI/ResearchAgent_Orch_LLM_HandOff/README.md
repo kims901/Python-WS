@@ -21,7 +21,7 @@ TAVILY_API_KEY=...
 PUSHOVER_TOKEN=...
 PUSHOVER_USER=...
 DEFAULT_MODEL_NAME=gpt-5.4-mini
-HOW_MANY_SEARCHES=1
+HOW_MANY_SEARCHES=3
 ```
 
 The app runs at `http://127.0.0.1:7860` by default.
@@ -30,7 +30,7 @@ Deployment links and production configuration are in [deployment.md](deployment.
 
 ## Agent collaboration
 
-The Research Manager coordinates the planning, research, writing, and notification steps. Planner, Search, and Writer are called as manager tools. Notification is an agent handoff.
+The Research Manager coordinates the planning, research, writing, and notification steps. Planner, Search, and Writer are called as manager tools; the planner produces `HOW_MANY_SEARCHES` queries (3 by default), and Search runs once per query. Notification is an agent handoff.
 
 ![Agent collaboration: the Research Manager coordinates planning, search, writing, and notification](docs/agent-collaboration.png)
 

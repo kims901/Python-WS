@@ -10,7 +10,7 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - `src/research_manager.py` — agent orchestration, MCP server lifetimes, and streamed progress.
 - `src/aiagents/` — planner, search, writer, manager, and notification agent definitions.
 - `src/aimcp/` — Tavily and Pushover MCP server configuration.
-- `src/tracer/` — in-memory OpenAI trace collection and HTML timeline rendering. `database.py` contains a separate SQLite helper and is not used by the active request path.
+- `src/tracer/` — in-memory OpenAI trace collection and HTML timeline rendering.
 - `src/pdf_export.py` — Markdown-to-ReportLab PDF conversion.
 - `src/styles.py` — Gradio HTML, CSS, and browser JavaScript.
 - `deployment.md` — Render links and deployment environment configuration.
@@ -21,12 +21,14 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - Install the project dependencies with `uv sync`. The app can be started with `uv run python src/app.py`.
 - Tavily and Pushover servers are started through `npx`; Node.js/npm must be available at runtime.
 - Configure `OPENAI_API_KEY`, `TAVILY_API_KEY`, `PUSHOVER_TOKEN`, and `PUSHOVER_USER` in the environment or local `.env`. Optional settings are `DEFAULT_MODEL_NAME` and `HOW_MANY_SEARCHES`. Never commit secrets.
-- `pyproject.toml` is the full project dependency definition; the root `requirements.txt` is a smaller deployment/runtime list. Keep dependency changes consistent with the intended install path and update `uv.lock` when changing `pyproject.toml` dependencies.
+- `pyproject.toml` defines the runtime dependencies; `requirements.txt` (and its copy in `src/`) lists the same packages for deployment. Keep them in sync and run `uv lock` after changing `pyproject.toml`.
+- The Tavily and Pushover MCP packages are pinned to specific npm versions in `src/aimcp/`. Upgrade them deliberately and test a full run.
 - There is currently no dedicated test suite or configured lint command. For changes, prefer focused validation of the affected behavior and report clearly which checks were run. Do not invent test commands.
 
 ## Architecture and behavior
 
 - Keep the orchestration flow in `ResearchManager.run`; agent prompts and structured output schemas belong in `src/aiagents/`.
+- The Notification agent is a handoff, so the run's `final_output` is the notification confirmation, not the report. The report shown to the user is captured from `writer_tool` through its `custom_output_extractor`.
 - Planner output is represented by `WebSearchPlan`/`WebSearchItem`; report output is represented by `ReportData`. Preserve these schemas and the manager's tool/handoff wiring when changing the workflow.
 - MCP servers are context-managed inside the research task. Keep their lifetime around all agent calls that use them, and pass credentials through the server environment.
 - Trace data is process-local and held in memory. The browser persists the report and trace ID, but trace spans are not durable across server restarts.

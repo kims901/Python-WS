@@ -1,13 +1,11 @@
 import os
-from dotenv import load_dotenv
 from agents.mcp import MCPServerStdio, MCPServerStdioParams
 
-# load_dotenv(override=True)
 
 def create_tavily_server() -> MCPServerStdio:
     params: MCPServerStdioParams = {
         "command": "npx",
-        "args": ["-y", "tavily-mcp@latest"],
+        "args": ["-y", "tavily-mcp@0.2.22"],
         "env": {"TAVILY_API_KEY": os.environ["TAVILY_API_KEY"]},
     }
     return MCPServerStdio(

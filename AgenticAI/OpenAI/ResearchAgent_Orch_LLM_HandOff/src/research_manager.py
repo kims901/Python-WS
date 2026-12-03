@@ -1,7 +1,7 @@
 from agents import Runner, trace, add_trace_processor
 from aiagents.search_agent import make_search_agent
 from aiagents.planner_agent import planner_agent
-from aiagents.writer_agent import writer_agent
+from aiagents.writer_agent import ReportData, writer_agent
 from aiagents.notification_agent import make_notification_agent
 from aimcp.tavily_mcp import create_tavily_server
 from aimcp.pushover_mcp import create_pushover_server
@@ -21,6 +21,15 @@ class ResearchManager:
         with trace("Research trace", trace_id=trace_id):
             yield render_trace(trace_id), "Starting research...", False, trace_id
 
+            # After the handoff, the run's final output belongs to the Notification agent,
+            # so the report is captured here when writer_tool returns.
+            captured: list[ReportData] = []
+
+            async def capture_report(run_result) -> str:
+                report_data = run_result.final_output_as(ReportData)
+                captured.append(report_data)
+                return report_data.markdown_report
+
             async def execute_research():
                 async with create_tavily_server() as tavily:
                     async with create_pushover_server() as pushover:
@@ -29,8 +38,11 @@ class ResearchManager:
 
                         plannertool = planner_agent.as_tool(tool_name="planner_tool", tool_description="Given a user query, come up with a set of web searches")
                         searchtool = search_agent.as_tool(tool_name="search_tool", tool_description="Given a search term, you search the web for that term and produce a concise summary of the results")
-                        writertool = writer_agent.as_tool(tool_name="writer_tool", tool_description="writing a cohesive report for a research query")
-
+                        writertool = writer_agent.as_tool(
+                            tool_name="writer_tool",
+                            tool_description="writing a cohesive report for a research query",
+                            custom_output_extractor=capture_report,
+                        )
 
                         tools = [plannertool, searchtool, writertool]
                         handoffs = [notification_agent]
@@ -52,13 +64,15 @@ class ResearchManager:
                         pass
 
             try:
-                report = task.result()
+                task.result()
+                if not captured:
+                    raise RuntimeError("the writer agent did not produce a report")
             except Exception as exc:
                 finish_trace(trace_id)
                 yield render_trace(trace_id), f"Research failed: {exc}", True, trace_id
                 return
 
             finish_trace(trace_id)
-            yield render_trace(trace_id), report.final_output, True, trace_id
+            yield render_trace(trace_id), captured[-1].markdown_report, True, trace_id
 
 

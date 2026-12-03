@@ -1,31 +1,22 @@
 from agents import Agent, ModelSettings
-import os
 from dotenv import load_dotenv
-load_dotenv(override=True)
+import os
 
+load_dotenv(override=True)
 MODEL_NAME = os.getenv("DEFAULT_MODEL_NAME", "gpt-5.4-mini")
 
-settings = ModelSettings(tool_choice="required")
-
 INSTRUCTIONS = """
-You are provided with a detailed report. Use your tool to send an pushover notification, converting the report into
-a clean, well presented pushover title with an appropriate subject line.
+You are provided with a detailed report. Use your tool to send a Pushover notification, converting the report into
+a clean, well-presented Pushover title with an appropriate subject line. After sending it, reply with one short
+sentence confirming the notification was sent.
 """
 
 
-def make_notification_agent(notificationserver) -> Agent:
+def make_notification_agent(notification_server) -> Agent:
     return Agent(
         name="Notification agent",
         instructions=INSTRUCTIONS,
-        mcp_servers=[notificationserver],
+        mcp_servers=[notification_server],
         model=MODEL_NAME,
         model_settings=ModelSettings(tool_choice="required"),
     )
-
-
-notification_outputs: list[str] = []
-
-async def capture_notification(run_result) -> str:
-    text = str(run_result.final_output)
-    notification_outputs.append(text)
-    return text   # this is still what the manager LLM sees

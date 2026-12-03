@@ -1,13 +1,11 @@
 import os
-from dotenv import load_dotenv
 from agents.mcp import MCPServerStdio, MCPServerStdioParams
 
-# load_dotenv(override=True)
 
 def create_pushover_server() -> MCPServerStdio:
     params: MCPServerStdioParams = {
         "command": "npx",
-        "args": ["-y", "pushover-mcp@latest"],
+        "args": ["-y", "pushover-mcp@2.0.0"],
         "env": {
             "PUSHOVER_TOKEN": os.environ["PUSHOVER_TOKEN"],
             "PUSHOVER_USER": os.environ["PUSHOVER_USER"],

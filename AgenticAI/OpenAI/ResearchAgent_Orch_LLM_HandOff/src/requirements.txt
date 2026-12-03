@@ -1,7 +1,6 @@
-pydantic
-python-dotenv
-openai
-openai-agents
-gradio
-requests
+gradio>=6.14.0
+openai>=2.34.0
+openai-agents>=0.15.1
+pydantic>=2.13.3
+python-dotenv>=1.2.2
 reportlab>=5.1.3

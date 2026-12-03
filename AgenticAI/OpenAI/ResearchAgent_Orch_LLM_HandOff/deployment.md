@@ -22,6 +22,6 @@ Configure these as secrets/environment variables in Render. Do not commit their 
 Optional settings:
 
 - `DEFAULT_MODEL_NAME` — model name; defaults to `gpt-5.4-mini`.
-- `HOW_MANY_SEARCHES` — number of search queries planned; defaults to `1`.
+- `HOW_MANY_SEARCHES` — number of search queries planned; defaults to `3`.
 
 The deployment also needs Python 3.12+ and Node.js/npm because Tavily and Pushover run as `npx`-launched MCP servers.

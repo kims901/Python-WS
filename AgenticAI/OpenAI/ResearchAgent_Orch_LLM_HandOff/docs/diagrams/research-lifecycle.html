@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Research — Request lifecycle</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .steps { margin-top: 30px; position: relative; }
+  .steps::before { /* timeline spine */
+    content: ""; position: absolute; left: 27px; top: 30px; bottom: 30px; width: 2px;
+    background: linear-gradient(var(--accent), var(--accent) 78%, var(--amber));
+    opacity: .35;
+  }
+  .step { position: relative; display: grid; grid-template-columns: 56px 1fr auto; gap: 26px; align-items: center; padding: 7px 0; }
+  .step .n {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--card);
+    border: 1.5px solid var(--accent); color: var(--accent);
+    display: grid; place-items: center;
+    font-family: "Iowan Old Style", Georgia, serif; font-size: 20px; font-weight: 600;
+    position: relative; z-index: 1;
+  }
+  .step.last .n { border-color: var(--amber); color: var(--amber); }
+  .step .body {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 26px; display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 10px 28px -24px rgba(15, 27, 45, .45);
+    grid-column: 2 / 4;
+  }
+  .step h3 { font-size: 21px; font-weight: 600; }
+  .step p { margin-top: 5px; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .step .tag { margin-left: auto; flex: none; }
+
+  .trace {
+    margin-top: 26px; background: var(--ink); color: #fff; border-radius: 18px;
+    padding: 26px 30px 28px;
+    box-shadow: 0 18px 40px -22px rgba(15, 27, 45, .55);
+  }
+  .trace-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .trace-head h3 { font-size: 20px; font-weight: 600; }
+  .trace-head span { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #8fd3cf; font-weight: 600; }
+  .trace-head + p { margin-top: 6px; font-size: 15.5px; color: #c4ccd8; }
+  .rows { margin-top: 16px; display: grid; gap: 7px; }
+  .row { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 16px; font-size: 14px; color: #c4ccd8; }
+  .row code { font-family: "SF Mono", Menlo, monospace; font-size: 13px; }
+  .track { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.06); }
+  .track i { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: #3fb3ad; }
+  .track i.amber { background: #e0a447; }
+  .track i.root { background: rgba(255,255,255,.55); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="eyebrow">Deep Research &nbsp;·&nbsp; Request lifecycle</div>
+  <h1>From question to<br>research report.</h1>
+  <p class="lede">Every request follows the same transparent path, with each agent step visible in a live trace as it runs.</p>
+  <div class="rule"></div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="n">1</div>
+      <div class="body"><div><h3>Ask</h3><p>Submit a research question in the web app.</p></div><span class="tag">Gradio UI</span></div>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <div class="body"><div><h3>Plan</h3><p>The planner turns the question into three targeted searches.</p></div><span class="tag">Search plan</span></div>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div class="body"><div><h3>Search</h3><p>Each query runs on the live web and is summarized.</p></div><span class="tag">Tavily MCP</span></div>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div class="body"><div><h3>Synthesize</h3><p>The writer produces a detailed Markdown report.</p></div><span class="tag">Report</span></div>
+    </div>
+    <div class="step last">
+      <div class="n">5</div>
+      <div class="body"><div><h3>Deliver</h3><p>View in the browser, download as PDF, get an alert.</p></div><span class="tag amber">PDF + Pushover</span></div>
+    </div>
+  </div>
+
+  <div class="trace">
+    <div class="trace-head"><h3>Observable end to end</h3><span>Live trace</span></div>
+    <p>A custom trace processor streams agent, tool, MCP, and handoff spans to the UI.</p>
+    <div class="rows">
+      <div class="row"><code>Research Manager</code><div class="track"><i class="root" style="left:0;width:100%"></i></div></div>
+      <div class="row"><code>planner_tool</code><div class="track"><i style="left:2%;width:12%"></i></div></div>
+      <div class="row"><code>search_tool · 1</code><div class="track"><i style="left:15%;width:24%"></i></div></div>
+      <div class="row"><code>search_tool · 2</code><div class="track"><i style="left:16%;width:28%"></i></div></div>
+      <div class="row"><code>search_tool · 3</code><div class="track"><i style="left:17%;width:22%"></i></div></div>
+      <div class="row"><code>writer_tool</code><div class="track"><i style="left:46%;width:40%"></i></div></div>
+      <div class="row"><code>Notification agent</code><div class="track"><i class="amber" style="left:87%;width:12%"></i></div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>DEEP RESEARCH</strong>
+    <span>Python &nbsp;·&nbsp; OpenAI Agents SDK &nbsp;·&nbsp; MCP &nbsp;·&nbsp; Gradio</span>
+  </div>
+</div>
+</body>
+</html>
