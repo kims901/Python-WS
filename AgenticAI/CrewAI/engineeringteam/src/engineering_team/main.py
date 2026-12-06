@@ -139,7 +139,7 @@ The look and feel of the app must match the kind of product it is, so it feels l
 rather than a generic form. Detected domain: {style_name}.
 Apply this style:
 {style}
-Implement the theme with a gr.themes theme plus custom CSS passed to gr.Blocks(css=...), and use gr.HTML / gr.Markdown
+Implement the theme with a gr.themes theme plus custom CSS passed to demo.launch(theme=..., css=...) (Gradio 6), and use gr.HTML / gr.Markdown
 for headers, metric cards, badges and colour-coded values where helpful. Keep it readable and functional.
 READABILITY (mandatory): every piece of text must have strong contrast with the surface behind it (WCAG AA, 4.5:1).
 - Never put dark text on a dark background or light text on a light background.
@@ -148,7 +148,13 @@ READABILITY (mandatory): every piece of text must have strong contrast with the 
   block_title_text_color, input_background_fill, button_secondary_text_color, table_even_background_fill and
   table_odd_background_fill, and set the same values on the *_dark variants so it looks the same in light and dark mode.
 - Give custom HTML (headers, metric cards, tickers, section titles) an explicit text colour too.
+- Every button, input and board/grid cell must have an explicit background, visible border and text colour,
+  including empty cells, so the whole board or form is visible before the user interacts with it.
+- elem_classes is applied to the component's own element (for gr.Button, the <button> itself): target it with
+  `.my-class`, never `.my-class button`, or the styles silently do not apply.
 - Pass only plain colour/hue arguments to the theme; do not pass a list of font-name strings as font= (it crashes launch()).
+- Use only theme.set() names that exist in Gradio 6 (check inspect.signature(gr.themes.Base.set)); an unknown name such as
+  input_text_color crashes launch(). Input text uses body_text_color.
 For reference, the styles available for other domains are:
 {catalogue}
 """

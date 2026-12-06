@@ -35,15 +35,48 @@ frontend_task:
     keep the logged-in user in gr.State, and offer Log Out, as described in the USER ACCOUNT & LOGIN REQUIREMENTS.
     Have the UI be polished and styled to match the UI / THEME REQUIREMENTS
     at the end of the requirements (e.g. a trading-platform look for a trading app, a game style for a game).
-    Apply the theme with a gr.themes theme plus custom CSS passed to gr.Blocks(css=...), and use gr.HTML / gr.Markdown
+    Apply the theme with a gr.themes theme plus custom CSS passed to demo.launch(theme=..., css=...)
+    (in Gradio 6 theme and css are launch() arguments, not gr.Blocks arguments), and use gr.HTML / gr.Markdown
     for headers, metric cards, badges and colour-coded values. The UI must look like a real app in that domain,
     not a generic form, while staying readable and fully functional.
+
+    VISIBILITY AND FONT RULES (mandatory, every screen and every state):
+    - All text must be clearly visible: dark text (e.g. #111827) on light surfaces or light text (e.g. #F9FAFB)
+      on dark surfaces, contrast at least 4.5:1. Never leave a colour to Gradio's defaults where it could blend in.
+    - CSS selectors must match Gradio's real DOM. elem_classes / elem_id are put on the component's own root element,
+      and for gr.Button that root element IS the <button>. So style a button with `.my-class` or `button.my-class`,
+      never `.my-class button` (that matches nothing and the styles are silently ignored).
+      Add `!important` to colour, background, border and font rules so the theme does not override them.
+    - Every interactive element (buttons, inputs, game cells, tiles) needs an explicit background, a visible border
+      and a text colour that differ from the surface behind it, also when it is empty, disabled or hovered.
+      Set button_secondary_background_fill, button_secondary_border_color and button_secondary_text_color
+      (and their _dark variants) on the theme as well, so plain buttons are never invisible.
+    - Game boards and grids: lay the cells out as a fixed, evenly sized grid (e.g. 3 equal columns of square cells,
+      at least 80px each), with visible cell borders, so the whole board is visible before any move is made.
+      Use a large, bold font for pieces/values (at least 2rem), with distinct colours per player or value
+      (e.g. X in blue, O in orange), and show empty cells as clearly outlined clickable boxes.
+    - Use a readable font stack (e.g. system-ui / Inter / sans-serif) and font sizes of at least 14px for body text.
+
+    THEME RULES (the app crashes on launch otherwise):
+    - Only pass keyword arguments to theme.set() that Gradio 6 actually accepts. Check them with
+      inspect.signature(gr.themes.Base.set). Names that look plausible but do not exist (e.g. input_text_color —
+      input text takes its colour from body_text_color) raise TypeError when the app starts.
+    - Build the theme and CSS at module level in app.py (e.g. THEME = build_theme(); CSS = build_css()) and call
+      demo.launch(theme=THEME, css=CSS) under `if __name__ == "__main__":`, so simply importing app.py builds
+      everything that launch() receives.
+
     Then write a separate validation script (e.g. _validate.py) that imports app.py and confirms the Blocks object constructs without error, and run it via your sandbox tools.
+    The validation script must also confirm that everything passed to launch() builds: that app.THEME is a gradio theme and
+    app.CSS is a string, and that every keyword used in theme.set() is in inspect.signature(gr.themes.Base.set).parameters.
+    The validation script must also check the CSS: for every class used in elem_classes, confirm the CSS has a rule
+    whose selector targets that class directly (e.g. `.cell-button` or `button.cell-button`), and fail with a clear
+    message if a selector like `.cell-button button` would never match.
     IMPORTANT: the validation script must NOT call `.launch()` — that would block until timeout. Just import and instantiate.
     Here are the requirements: {requirements}
   expected_output: >
     A gradio UI in module app.py written to the sandbox that demonstrates the functionality,
-    themed to match the detected domain in the UI / THEME REQUIREMENTS.
+    themed to match the detected domain in the UI / THEME REQUIREMENTS,
+    with every text, button and board/grid cell clearly visible (including empty cells) as required by the VISIBILITY AND FONT RULES.
     The file should be ready so that it can be run as-is, in the same sandbox directory as the backend code.
     IMPORTANT: Use your sandbox tools to write and check the code.
   agent: frontend_engineer

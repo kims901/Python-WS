@@ -1,10 +1,13 @@
 from crewai.tools import tool
 from pathlib import Path
+import os
 import shutil
+import signal
 import subprocess
 
 
 SANDBOX_DIR = Path(__file__).parents[3] / "sandbox"
+RUN_TIMEOUT = 300
 SANDBOX_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -66,9 +69,8 @@ def write_sandbox_file(filename: str, content: str) -> str:
 @tool("Run Sandbox Python File")
 def run_sandbox_python(filename: str) -> str:
     """
-    Execute a Python file from the sandbox directory inside an ephemeral
-    Docker container, with the sandbox mounted as the working directory,
-    using `uv run` to run the code in the uv project.
+    Execute a Python file from the sandbox directory with `uv run`, using
+    the sandbox's own uv project (Python 3.13 with gradio installed).
 
     Returns the exit code, stdout, and stderr, clearly labeled. Note that
     Python's unittest module prints test results — including failures and
@@ -80,29 +82,30 @@ def run_sandbox_python(filename: str) -> str:
     Returns:
         A labeled block containing the exit code, stdout, and stderr.
     """
+    # Drop the crew's own environment settings so uv uses the sandbox project.
+    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
+    process = subprocess.Popen(
+        ["uv", "run", filename],
+        cwd=SANDBOX_DIR,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
     try:
-        result = subprocess.run(
-            [
-                "docker", "run", "--rm",
-                "-v", f"{SANDBOX_DIR}:/workspace",
-                "-w", "/workspace",
-                "ghcr.io/astral-sh/uv:python3.13-bookworm-slim",
-                "uv", "run", filename,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
+        stdout, stderr = process.communicate(timeout=RUN_TIMEOUT)
         return (
-            f"Exit code: {result.returncode}\n\n"
-            f"--- stdout ---\n{result.stdout or '(empty)'}\n\n"
-            f"--- stderr ---\n{result.stderr or '(empty)'}"
+            f"Exit code: {process.returncode}\n\n"
+            f"--- stdout ---\n{stdout or '(empty)'}\n\n"
+            f"--- stderr ---\n{stderr or '(empty)'}"
         )
-    except subprocess.TimeoutExpired as e:
-        stdout = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-        stderr = e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or "")
+    except subprocess.TimeoutExpired:
+        # Kill the whole process group so servers the script started do not linger.
+        os.killpg(process.pid, signal.SIGKILL)
+        stdout, stderr = process.communicate()
         return (
-            "The script timed out after 300 seconds.\n\n"
+            f"The script timed out after {RUN_TIMEOUT} seconds.\n\n"
             f"--- stdout so far ---\n{stdout or '(empty)'}\n\n"
             f"--- stderr so far ---\n{stderr or '(empty)'}"
         )
