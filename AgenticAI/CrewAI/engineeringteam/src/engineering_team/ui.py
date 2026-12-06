@@ -104,7 +104,7 @@ def apply_event(event: dict) -> None:
         elif kind == "log":
             _log(event["text"])
         elif kind == "span_start":
-            start_span(state.trace_id, event["id"], event.get("parent"), event["name"], event["kind"], event.get("at"))
+            start_span(state.trace_id, event["id"], event.get("parent"), event["name"], event["span_kind"], event.get("at"))
             state.version += 1
         elif kind == "span_end":
             end_span(state.trace_id, event["id"], event.get("error", False), event.get("at"))

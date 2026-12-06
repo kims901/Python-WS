@@ -94,7 +94,7 @@ def _register_trace_events(emit) -> None:
 
     def on_start(source, event):
         name, kind = _span_name(event)
-        emit("span_start", id=event.event_id, parent=event.parent_event_id, name=name, kind=kind,
+        emit("span_start", id=event.event_id, parent=event.parent_event_id, name=name, span_kind=kind,
              at=event.timestamp.timestamp())
 
     def on_end(error: bool):
