@@ -22,30 +22,13 @@ import gradio as gr
 import yaml
 from dotenv import load_dotenv
 
-from engineering_team.main import requirements
+from engineering_team.requirements import requirements
+from engineering_team.model import FREE_PRESET, GPT_PRESET, MODEL_CHOICES, missing_keys, model_label
+from engineering_team.styles import CSS, HEADER_HTML, build_theme, section_title
 from engineering_team.tools.sandbox_tools import SANDBOX_DIR
 
 ENV_FILE = SANDBOX_DIR.parent / ".env"
 load_dotenv(ENV_FILE)
-
-# Models offered per agent: label shown in the UI -> CrewAI model string.
-MODEL_CHOICES = [
-    ("Gemini Flash (free)", "gemini/gemini-flash-latest"),
-    ("Gemini Flash-Lite (free)", "gemini/gemini-flash-lite-latest"),
-    ("GPT-5.5", "openai/gpt-5.5"),
-    ("GPT-5.4 mini", "openai/gpt-5.4-mini"),
-]
-MODEL_LABELS = {value: label for label, value in MODEL_CHOICES}
-PROVIDER_KEYS = {"gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY"}
-
-# Presets for the quick-select buttons, per agent key in agents.yaml.
-GPT_PRESET = {
-    "engineering_lead": "openai/gpt-5.5",
-    "backend_engineer": "openai/gpt-5.4-mini",
-    "frontend_engineer": "openai/gpt-5.4-mini",
-    "test_engineer": "openai/gpt-5.4-mini",
-}
-
 
 def load_agents() -> list[tuple[str, str, str]]:
     """(agent key, role, default model) for each agent in agents.yaml, in file order."""
@@ -55,12 +38,6 @@ def load_agents() -> list[tuple[str, str, str]]:
 
 
 AGENTS = load_agents()
-FREE_PRESET = {
-    "engineering_lead": "gemini/gemini-flash-latest",
-    "backend_engineer": "gemini/gemini-flash-lite-latest",
-    "frontend_engineer": "gemini/gemini-flash-latest",
-    "test_engineer": "gemini/gemini-flash-lite-latest",
-}
 
 SANDBOX_APP_PORT = "7861"
 URL_PATTERN = re.compile(r"Running on local URL:\s*(http://\S+)")
@@ -73,6 +50,8 @@ class TaskProgress:
     name: str
     agent: str
     model: str = ""
+    step: int = 0
+    step_name: str = ""
     status: str = "waiting"  # waiting | running | done | failed | cancelled
     started: float | None = None
     finished: float | None = None
@@ -113,7 +92,10 @@ def apply_event(event: dict) -> None:
     with lock:
         if kind == "tasks":
             state.tasks = {
-                t["name"]: TaskProgress(name=t["name"], agent=t["agent"], model=_label(t["model"]))
+                t["name"]: TaskProgress(
+                    name=t["name"], agent=t["agent"], model=model_label(t["model"]),
+                    step=t.get("step", 0), step_name=t.get("step_name", ""),
+                )
                 for t in event["tasks"]
             }
             state.version += 1
@@ -136,8 +118,11 @@ def apply_event(event: dict) -> None:
                 task.output = event.get("error", "")
                 _log(f"{task.agent} failed {task.name}: {task.output}")
         elif kind == "tool":
-            if running := next((t for t in state.tasks.values() if t.status == "running"), None):
-                running.activity = f"Using {event.get('tool')}"
+            # Several tasks can run at once, so credit the tool call to the running task of that agent.
+            agent = event.get("agent")
+            running = [t for t in state.tasks.values() if t.status == "running"]
+            if task := next((t for t in running if t.agent == agent), running[0] if len(running) == 1 else None):
+                task.activity = f"Using {event.get('tool')}"
             _log(f"{event.get('agent') or 'Agent'} → {event.get('tool')}")
         elif kind == "error":
             state.message = event.get("message", "")
@@ -308,20 +293,10 @@ def cancel():
     gr.Info("Build cancelled. No more model calls will be made.")
 
 
-def _label(llm) -> str:
-    model = getattr(llm, "model", str(llm))
-    return next((label for value, label in MODEL_LABELS.items() if value.endswith("/" + model)), model)
-
-
 def check_keys(models: dict[str, str]) -> None:
     """Fail before the build starts if a chosen provider has no API key in .env."""
     load_dotenv(ENV_FILE, override=True)  # pick up keys added since the UI started
-    missing = sorted({
-        PROVIDER_KEYS[provider]
-        for model in models.values()
-        if (provider := model.split("/", 1)[0]) in PROVIDER_KEYS
-        and not os.environ.get(PROVIDER_KEYS[provider], "").strip()
-    })
+    missing = missing_keys(models.values())
     if missing:
         raise gr.Error(f"Add {', '.join(missing)} to .env for the selected models, then click Build app again.")
 
@@ -392,7 +367,13 @@ def render_progress() -> str:
     done = sum(t.status == "done" for t in state.tasks.values())
     total = len(state.tasks)
     cards = []
+    current_step = None
     for i, task in enumerate(state.tasks.values(), start=1):
+        if task.step and task.step != current_step:
+            current_step = task.step
+            parallel = "<span class='parallel'>parallel</span>" if "parallel" in task.step_name else ""
+            title = html.escape(task.step_name.split(" · ")[0])
+            cards.append(f"<div class='step-head'>Step {task.step} · {title}{parallel}</div>")
         label, css = BADGES[task.status]
         activity = f"<div class='activity'>{html.escape(task.activity)}</div>" if task.activity else ""
         output = (
@@ -435,173 +416,6 @@ def render_result() -> str:
     if state.phase == "failed":
         return f"<div class='result err'><b>Build failed</b><pre>{html.escape(state.message)}</pre></div>"
     return ""
-
-
-CSS = """
-:root, .dark { --accent: #4f46e5; --accent-2: #0ea5e9; }
-.gradio-container { max-width: 1320px !important; margin: 0 auto !important;
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; }
-
-/* Header */
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-    padding: 22px 28px; border-radius: 14px; color: #f8fafc;
-    background: radial-gradient(circle at 85% 0%, rgba(14,165,233,.35), transparent 45%),
-                linear-gradient(120deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
-    box-shadow: 0 10px 30px rgba(15,23,42,.18); }
-.hero-brand { display: flex; align-items: center; gap: 16px; }
-.hero-logo { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; flex: none;
-    background: linear-gradient(135deg, #6366f1, #0ea5e9); box-shadow: 0 6px 16px rgba(99,102,241,.45); }
-.hero h1 { margin: 0 !important; font-size: 24px !important; font-weight: 700 !important; color: #f8fafc !important;
-    letter-spacing: -.01em; }
-.hero p { margin: 4px 0 0 !important; font-size: 14px !important; color: #cbd5e1 !important; }
-.pipeline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
-.pipeline span.step-chip { padding: 5px 11px; border-radius: 999px; color: #e0e7ff;
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
-.pipeline span.arrow { color: #64748b; }
-
-/* Section cards */
-.section { border: 1px solid var(--border-color-primary) !important; border-radius: 12px !important;
-    background: var(--block-background-fill) !important; padding: 18px !important;
-    box-shadow: 0 1px 2px rgba(15,23,42,.05); }
-.section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-.section-title .num { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
-    background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
-.section-title h3 { margin: 0 !important; font-size: 15px !important; font-weight: 650 !important;
-    color: var(--body-text-color) !important; }
-.section-sub { font-size: 13px; color: var(--body-text-color-subdued); margin: 0 0 6px 34px; }
-
-/* Compact model bar */
-.models-bar { margin: 12px 0 4px !important; padding: 8px 12px !important; gap: 10px !important; align-items: center !important;
-    border: 1px solid var(--border-color-primary) !important; border-radius: 12px !important;
-    background: var(--block-background-fill) !important; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
-.models-title { font-size: 13px; font-weight: 700; color: var(--body-text-color); line-height: 1.2; }
-.models-title small { display: block; font-size: 11px; font-weight: 500; color: var(--body-text-color-subdued); }
-.models-bar .form { background: transparent !important; border: none !important; box-shadow: none !important;
-    gap: 10px !important; }
-.model-pick { padding: 0 !important; background: transparent !important; border: none !important; }
-.model-pick span[data-testid="block-info"] { background: transparent !important; padding: 0 2px !important; }
-.model-pick span[data-testid="block-info"] { font-size: 11px !important; font-weight: 600 !important; margin-bottom: 3px !important;
-    color: var(--body-text-color-subdued) !important; text-transform: uppercase; letter-spacing: .04em; }
-.model-pick .wrap { border: 1px solid var(--border-color-primary) !important; border-radius: 8px !important; }
-.model-pick .wrap-inner { padding: 0 6px !important; }
-.model-pick input { margin: 5px 4px !important; font-size: 13px !important; }
-.presets { justify-content: flex-end !important; }
-.presets .row, .presets > div { gap: 6px !important; flex-wrap: nowrap !important; }
-button.pill { border-radius: 999px !important; font-size: 12px !important; font-weight: 600 !important;
-    padding: 5px 12px !important; border: 1px solid #c7d2fe !important; background: #eef2ff !important; color: #3730a3 !important; }
-button.pill:hover { background: #e0e7ff !important; }
-.console textarea { background: #0b1220 !important; color: #cbd5e1 !important; border-radius: 8px !important;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; font-size: 12px !important;
-    line-height: 1.55 !important; border: 1px solid #1e293b !important; }
-.footer-note { text-align: center; font-size: 12px; color: var(--body-text-color-subdued); padding: 8px 0 2px; }
-
-/* Progress */
-.empty { padding: 36px 16px; text-align: center; color: var(--body-text-color-subdued); font-size: 14px;
-    border: 1px dashed var(--border-color-primary); border-radius: 10px; }
-.overall { margin-bottom: 14px; }
-.overall-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--body-text-color); }
-.bar { height: 8px; border-radius: 4px; background: var(--border-color-primary); overflow: hidden; }
-.fill { height: 100%; background: linear-gradient(90deg, #6366f1, #0ea5e9); transition: width .4s ease; }
-.card { border: 1px solid var(--border-color-primary); border-left: 4px solid #94a3b8; border-radius: 10px;
-        padding: 12px 14px; margin-bottom: 10px; background: var(--background-fill-primary); }
-.card.running { border-left-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.12); }
-.card.done { border-left-color: #16a34a; }
-.card.failed { border-left-color: #dc2626; }
-.card.cancelled { border-left-color: #64748b; opacity: .8; }
-.card-head { display: flex; align-items: center; gap: 12px; }
-.step { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none;
-        background: #eef2ff; color: #4338ca; font-weight: 700; font-size: 13px; border: 1px solid #c7d2fe; }
-.who { flex: 1; }
-.agent { font-weight: 650; color: var(--body-text-color); }
-.model { font-weight: 600; font-size: 11px; color: #4338ca; background: #eef2ff; padding: 2px 8px;
-         border-radius: 999px; margin-left: 6px; border: 1px solid #c7d2fe; }
-.task { font-size: 13px; color: var(--body-text-color-subdued); text-transform: capitalize; }
-.badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.badge-waiting { background: #f1f5f9; color: #475569; }
-.badge-running { background: #fef3c7; color: #92400e; animation: pulse 1.6s ease-in-out infinite; }
-.badge-done { background: #dcfce7; color: #166534; }
-.badge-failed { background: #fee2e2; color: #991b1b; }
-.badge-cancelled { background: #e2e8f0; color: #334155; }
-@keyframes pulse { 50% { opacity: .55; } }
-.meta { font-size: 12px; color: var(--body-text-color-subdued); margin: 6px 0 0 40px; }
-.activity { font-size: 12px; color: #0284c7; margin: 4px 0 0 40px; }
-.card details { margin: 8px 0 0 40px; }
-.card summary { cursor: pointer; font-size: 13px; color: var(--body-text-color); }
-.card pre, .result pre { white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
-        background: var(--background-fill-secondary); color: var(--body-text-color); padding: 10px; border-radius: 6px; }
-.result { padding: 12px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; }
-.result.info { background: #e0f2fe; color: #075985; }
-.result.ok { background: #dcfce7; color: #166534; }
-.result.ok a { color: #166534; text-decoration: underline; }
-.result.err { background: #fee2e2; color: #991b1b; }
-.result.warn { background: #fef3c7; color: #92400e; }
-"""
-
-LOGO_SVG = (
-    "<svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2' "
-    "stroke-linecap='round' stroke-linejoin='round'><path d='M12 2 2 7l10 5 10-5-10-5Z'/>"
-    "<path d='m2 17 10 5 10-5'/><path d='m2 12 10 5 10-5'/></svg>"
-)
-
-HEADER_HTML = f"""
-<div class='hero'>
-  <div class='hero-brand'>
-    <div class='hero-logo'>{LOGO_SVG}</div>
-    <div>
-      <h1>Engineering Team</h1>
-      <p>An AI crew that designs, builds and tests a working app from your requirements.</p>
-    </div>
-  </div>
-  <div class='pipeline'>
-    <span class='step-chip'>Design</span><span class='arrow'>→</span>
-    <span class='step-chip'>Backend</span><span class='arrow'>→</span>
-    <span class='step-chip'>Frontend</span><span class='arrow'>→</span>
-    <span class='step-chip'>Tests</span><span class='arrow'>→</span>
-    <span class='step-chip'>Launch</span>
-  </div>
-</div>
-"""
-
-
-def section_title(number: str, title: str, subtitle: str = "") -> str:
-    sub = f"<div class='section-sub'>{subtitle}</div>" if subtitle else ""
-    return f"<div class='section-title'><span class='num'>{number}</span><h3>{title}</h3></div>{sub}"
-
-
-def build_theme() -> gr.themes.Base:
-    return gr.themes.Base(
-        primary_hue="indigo", secondary_hue="sky", neutral_hue="slate", radius_size="md", text_size="md",
-    ).set(
-        body_background_fill="#f5f7fb",
-        body_background_fill_dark="#0b1020",
-        block_background_fill="#ffffff",
-        block_background_fill_dark="#111827",
-        block_border_width="0px",
-        block_shadow="none",
-        block_label_background_fill="transparent",
-        block_label_background_fill_dark="transparent",
-        block_label_text_color="#334155",
-        block_label_text_color_dark="#cbd5e1",
-        block_label_text_weight="600",
-        block_label_border_width="0px",
-        input_background_fill="#f8fafc",
-        input_background_fill_dark="#0f172a",
-        input_border_color="#e2e8f0",
-        input_border_color_dark="#334155",
-        button_primary_background_fill="linear-gradient(90deg, #4f46e5, #0284c7)",
-        button_primary_background_fill_hover="linear-gradient(90deg, #4338ca, #0369a1)",
-        button_primary_text_color="#ffffff",
-        button_secondary_background_fill="#ffffff",
-        button_secondary_background_fill_dark="#1f2937",
-        button_secondary_border_color="#cbd5e1",
-        button_secondary_border_color_dark="#374151",
-        button_secondary_text_color="#1e293b",
-        button_secondary_text_color_dark="#e2e8f0",
-        button_cancel_background_fill="#fff1f2",
-        button_cancel_background_fill_hover="#ffe4e6",
-        button_cancel_text_color="#be123c",
-        button_cancel_border_color="#fecdd3",
-    )
 
 
 def refresh(seen: int):

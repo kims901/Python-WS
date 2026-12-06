@@ -25,19 +25,17 @@ crewai install
 - Modify `src/engineering_team/config/agents.yaml` to define your agents
 - Modify `src/engineering_team/config/tasks.yaml` to define your tasks
 - Modify `src/engineering_team/crew.py` to add your own logic, tools and specific args
-- Modify `src/engineering_team/main.py` to add custom inputs for your agents and tasks
+- Modify `src/engineering_team/requirements.py` to change the default requirements and the instructions added to every build
 
 ## Running the Project
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+Start the UI from the root folder of your project:
 
 ```bash
-$ crewai run
+$ uv run ui
 ```
 
-This command initializes the engineering_team Crew, assembling the agents and assigning them tasks as defined in your configuration.
-
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+Enter your requirements, choose a model for each agent and click **Build app**. The Engineering Lead designs the app and delegates the work, the engineers build and test it in `sandbox/`, and the finished app opens in a new tab.
 
 ## Understanding Your Crew
 

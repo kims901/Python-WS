@@ -1,10 +1,24 @@
+import warnings
+
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
+from pydantic import BaseModel, Field
+
+from . import patch  # noqa: F401 — applies CrewAI MCP monkey-patch on import
+from .model import rpm_limit
 from .tools.sandbox_tools import sandbox_tools
-# If you want to run a snippet of code before or after the crew starts,
-# you can use the @before_kickoff and @after_kickoff decorators
-# https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
+
+warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
+
+
+class DelegationPlan(BaseModel):
+    """The Engineering Lead's hand-off to the engineers once the design is done."""
+
+    interface_contract: str = Field(description="Exact backend/frontend contract: modules, signatures, data shapes, exceptions")
+    backend_brief: str = Field(description="Instructions for the backend engineer")
+    frontend_brief: str = Field(description="Instructions for the frontend engineer")
+    test_brief: str = Field(description="Instructions for the test engineer")
 
 @CrewBase
 class EngineeringTeam():
@@ -24,8 +38,24 @@ class EngineeringTeam():
             config["llm"] = self.models[name]
         return config
 
-    def _uses_gemini(self) -> bool:
-        return any(str(self._config(name).get("llm", "")).startswith("gemini/") for name in self.agents_config)
+    def _llms(self, names=None) -> list:
+        return [self._config(name).get("llm", "") for name in names or list(self.agents_config)]  # type: ignore[arg-type]
+
+    def phase_crew(self, agent_names: list[str], task_names: list[str], parallel_crews: int = 1) -> Crew:
+        """A crew for one step of the flow, with only the given agents and tasks (in order).
+
+        parallel_crews is how many crews run at the same time in this step; the Gemini
+        free-tier request budget (GEMINI_FREE_RPM) is split between them.
+        """
+        rpm = rpm_limit(self._llms(agent_names), parallel_crews)
+        return Crew(
+            agents=[getattr(self, name)() for name in agent_names],
+            tasks=[getattr(self, name)() for name in task_names],
+            process=Process.sequential,
+            verbose=True,
+            tracing=True,
+            max_rpm=rpm,
+        )
 
     @agent
     def engineering_lead(self) -> Agent:
@@ -67,6 +97,13 @@ class EngineeringTeam():
         )
 
     @task
+    def delegation_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['delegation_task'],  # type: ignore[index]
+            output_pydantic=DelegationPlan,
+        )
+
+    @task
     def code_task(self) -> Task:
         return Task(
             config=self.tasks_config['code_task'],
@@ -79,6 +116,12 @@ class EngineeringTeam():
         )
 
     @task
+    def integration_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['integration_task'],  # type: ignore[index]
+        )
+
+    @task
     def test_task(self) -> Task:
         return Task(
             config=self.tasks_config['test_task'],
@@ -86,18 +129,13 @@ class EngineeringTeam():
 
     @crew
     def crew(self) -> Crew:
-        """Creates the EngineeringTeam crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
+        """All tasks one after another. Builds normally run through EngineeringFlow (flow.py),
+        where the Engineering Lead delegates and engineers work in parallel."""
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=self.agents,
+            tasks=self.tasks,
             process=Process.sequential,
             verbose=True,
             tracing=True,
-            # Throttle only when a Gemini free-tier model is in use, to stay under its per-minute limit.
-            max_rpm=8 if self._uses_gemini() else None,
-
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
+            max_rpm=rpm_limit(self._llms()),
         )

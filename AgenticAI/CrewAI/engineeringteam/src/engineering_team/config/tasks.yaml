@@ -4,7 +4,7 @@ design_task:
     Here are the requirements: {requirements}
     IMPORTANT: Only output the design in markdown format, laying out the module(s), classes, functions.
     Do not actually write any code. Function or method signatures only.
-    You should assign work to the following engineers: backend_engineer, frontend_engineer, test_engineer.
+    Your team: backend_engineer, frontend_engineer, test_engineer. After this design you will delegate the work to them.
     The backend_engineer should write the backend python code, including username-only users and per-user data
     as described in the USER REQUIREMENTS (no sign up, no passwords).
     The frontend_engineer should make a gradio app, styled according to the UI / THEME REQUIREMENTS in the requirements.
@@ -17,20 +17,60 @@ design_task:
   agent: engineering_lead
   output_file: sandbox/design.md
 
+delegation_task:
+  description: >
+    You are the Engineering Lead and you orchestrate the team. Your design is complete (see the context).
+    Now delegate the work. The backend_engineer and frontend_engineer will work IN PARALLEL, so the frontend engineer
+    cannot see the backend code while building it; both must code strictly to the interface contract you write here.
+    Then the test_engineer (unit tests, fixes backend bugs) and the frontend_engineer (integration check of app.py against
+    the real backend) will also work in parallel.
+
+    Produce:
+    1. interface_contract: the exact contract between backend and frontend. Name the backend module file(s)
+       (e.g. backend.py), and list every public class, function and method with its full signature, argument and
+       return types, the exact shape of returned data (dicts/lists and their keys), every exception class and when it
+       is raised, and any constants. Be complete and precise: nothing the frontend needs may be left out.
+    2. backend_brief: instructions for the backend_engineer: which files to write, what to implement, edge cases.
+    3. frontend_brief: instructions for the frontend_engineer: the screens, components and theme of app.py
+       (from the UI Design section), and which backend calls each action uses.
+    4. test_brief: instructions for the test_engineer: the test file name and the behaviours and edge cases to test.
+    File ownership (state it in the briefs): the backend_engineer owns the backend module(s); the frontend_engineer owns
+    app.py and _validate.py; the test_engineer owns the test file and may fix backend bugs without changing the contract.
+    Here are the requirements: {requirements}
+  expected_output: >
+    A delegation plan with the interface contract and one brief for each engineer.
+  agent: engineering_lead
+  context:
+    - design_task
+
 code_task:
   description: >
-    Write a python code that implements the design described by the engineering lead, in order to achieve the requirements.
+    Your Engineering Lead has delegated this work to you. Implement the backend in python.
+    Lead's brief: {backend_brief}
+
+    Interface contract (implement it exactly: same module names, signatures, return shapes and exceptions;
+    the frontend engineer is building app.py against it in parallel right now):
+    {contract}
+
+    The full design is in design.md in the sandbox; read it with your sandbox tools.
+    You own the backend module(s) only. Do not create or edit app.py, _validate.py or test files.
     Here are the requirements: {requirements}
   expected_output: >
     Python files written to the sandbox and tested that implement the design and achieve the requirements.
     IMPORTANT: Use your sandbox tools to write and check the code.
   agent: backend_engineer
-  context:
-    - design_task
 
 frontend_task:
   description: >
-    Write a gradio UI in a module app.py that demonstrates the backend code, as described in the design.
+    Your Engineering Lead has delegated this work to you. Write a gradio UI in a module app.py that demonstrates the backend.
+    Lead's brief: {frontend_brief}
+
+    Interface contract (call the backend exactly as described here):
+    {contract}
+
+    The backend engineer is writing the backend IN PARALLEL with you, so the backend module may not exist yet.
+    Code app.py strictly against the contract above. The full design, including the UI Design section, is in design.md
+    in the sandbox; read it with your sandbox tools. You own app.py and _validate.py only: never create or edit backend files.
     Support multiple users by username only: start on a screen with a single Username field and a Continue button
     (no sign up, no password), keep the current user in gr.State, and offer a Switch user button,
     as described in the USER REQUIREMENTS.
@@ -66,7 +106,8 @@ frontend_task:
       demo.launch(theme=THEME, css=CSS) under `if __name__ == "__main__":`, so simply importing app.py builds
       everything that launch() receives.
 
-    Then write a separate validation script (e.g. _validate.py) that imports app.py and confirms the Blocks object constructs without error, and run it via your sandbox tools.
+    Then write a separate validation script (_validate.py) that imports app.py and confirms the Blocks object constructs without error.
+    Run it only if the backend module already exists in the sandbox; otherwise leave it for the integration step that follows.
     The validation script must also confirm that everything passed to launch() builds: that app.THEME is a gradio theme and
     app.CSS is a string, and that every keyword used in theme.set() is in inspect.signature(gr.themes.Base.set).parameters.
     The validation script must also check the CSS: for every class used in elem_classes, confirm the CSS has a rule
@@ -79,14 +120,35 @@ frontend_task:
     themed to match the detected domain in the UI / THEME REQUIREMENTS,
     with every text, button and board/grid cell clearly visible (including empty cells) as required by the VISIBILITY AND FONT RULES.
     The file should be ready so that it can be run as-is, in the same sandbox directory as the backend code.
-    IMPORTANT: Use your sandbox tools to write and check the code.
+    Also write _validate.py as described.
+    IMPORTANT: Use your sandbox tools to write the code.
   agent: frontend_engineer
-  context:
-    - code_task
-    - design_task
+
+integration_task:
+  description: >
+    The backend engineer has now finished the backend, and you wrote app.py in parallel from the interface contract.
+    Integrate them: read the backend module(s) and app.py with your sandbox tools, then run _validate.py.
+    Fix app.py (and _validate.py) until _validate.py passes and every backend call in app.py matches the real backend:
+    names, arguments, return shapes and exceptions. Keep following the VISIBILITY AND FONT RULES and THEME RULES
+    from your frontend task.
+    The test engineer is working on the backend in parallel: do not edit backend or test files. If the backend
+    contradicts the contract, adapt app.py to the real backend.
+    IMPORTANT: _validate.py must NOT call `.launch()`.
+    Interface contract, for reference:
+    {contract}
+  expected_output: >
+    app.py working against the real backend, with _validate.py passing. Summarise any mismatches you fixed.
+    IMPORTANT: Use your sandbox tools to read, run and fix the code.
+  agent: frontend_engineer
 
 test_task:
   description: >
+    Your Engineering Lead has delegated this work to you.
+    Lead's brief: {test_brief}
+
+    Interface contract the backend must follow:
+    {contract}
+
     Write unit tests for the backend module, in a single test file, using the stdlib `unittest` module.
     Do not write tests for app.py (the gradio frontend).
     Include tests that a new username creates a user, that the same username (any case, surrounding spaces ignored)
@@ -94,14 +156,11 @@ test_task:
     and that one user cannot see or change another user's data.
     Fix any errors in the backend code so that the unit tests pass.
     Keep working until all unit tests pass.
-    If you change any backend code, ensure that the unit tests pass and that the gradio app in app.py will still work.
-    Avoid making any changes that might break the gradio app in app.py.
+    The frontend engineer is checking app.py against the backend in parallel: never edit app.py or _validate.py, and when
+    fixing backend bugs never change the public names, signatures, return shapes or exceptions in the contract.
   expected_output: >
     A single test file that can be run to test the backend module.
     IMPORTANT: Use your sandbox tools to write and run the unit tests.
     Output a summary of the results of the unit tests.
   agent: test_engineer
-  context:
-    - code_task
-    - design_task
   output_file: sandbox/test_summary.md

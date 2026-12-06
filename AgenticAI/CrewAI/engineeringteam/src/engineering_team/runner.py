@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 
+from engineering_team.model import short_name
 from engineering_team.tools.sandbox_tools import kill_active_runs, reset_sandbox
 
 
@@ -53,7 +54,8 @@ def main() -> None:
         )
 
         from engineering_team.crew import EngineeringTeam
-        from engineering_team.main import build_requirements
+        from engineering_team.flow import PIPELINE, STEP_NAMES, run_flow
+        from engineering_team.requirements import build_requirements
 
         @crewai_event_bus.on(TaskStartedEvent)
         def _started(source, event):
@@ -72,15 +74,21 @@ def main() -> None:
         def _tool(source, event):
             emit("tool", agent=(event.agent_role or "").strip(), tool=event.tool_name)
 
-        crew = EngineeringTeam(models=job["models"]).crew()
+        team = EngineeringTeam(models=job["models"])
         emit("tasks", tasks=[
-            {"name": t.name, "agent": t.agent.role.strip(), "model": getattr(t.agent.llm, "model", str(t.agent.llm))}
-            for t in crew.tasks
+            {
+                "name": task_name,
+                "agent": team.agents_config[agent_key]["role"].strip(),  # type: ignore[index]
+                "model": short_name(team._config(agent_key).get("llm", "")),
+                "step": step,
+                "step_name": STEP_NAMES[step],
+            }
+            for task_name, agent_key, step in PIPELINE
         ])
         emit("log", text="Resetting sandbox")
         reset_sandbox()
-        emit("log", text="Crew kickoff")
-        crew.kickoff(inputs={"requirements": build_requirements(job["requirements"])})
+        emit("log", text="Engineering Lead takes charge: design, then delegation")
+        run_flow(build_requirements(job["requirements"]), job["models"])
         crewai_event_bus.flush()  # deliver the last task events before reporting the end
         emit("finished")
     except Exception as e:

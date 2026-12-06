@@ -10,13 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-engineering_team = "engineering_team.main:run"
-run_crew = "engineering_team.main:run"
 ui = "engineering_team.ui:main"
-train = "engineering_team.main:train"
-replay = "engineering_team.main:replay"
-test = "engineering_team.main:test"
-run_with_trigger = "engineering_team.main:run_with_trigger"
 
 [build-system]
 requires = ["hatchling"]
