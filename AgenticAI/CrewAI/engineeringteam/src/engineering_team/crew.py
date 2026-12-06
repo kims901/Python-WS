@@ -1,7 +1,7 @@
 import warnings
 
 from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task
+from crewai.project import CrewBase, agent, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from pydantic import BaseModel, Field
 
@@ -38,8 +38,8 @@ class EngineeringTeam():
             config["llm"] = self.models[name]
         return config
 
-    def _llms(self, names=None) -> list:
-        return [self._config(name).get("llm", "") for name in names or list(self.agents_config)]  # type: ignore[arg-type]
+    def _llms(self, names: list[str]) -> list:
+        return [self._config(name).get("llm", "") for name in names]
 
     def phase_crew(self, agent_names: list[str], task_names: list[str], parallel_crews: int = 1) -> Crew:
         """A crew for one step of the flow, with only the given agents and tasks (in order).
@@ -125,17 +125,4 @@ class EngineeringTeam():
     def test_task(self) -> Task:
         return Task(
             config=self.tasks_config['test_task'],
-        )   
-
-    @crew
-    def crew(self) -> Crew:
-        """All tasks one after another. Builds normally run through EngineeringFlow (flow.py),
-        where the Engineering Lead delegates and engineers work in parallel."""
-        return Crew(
-            agents=self.agents,
-            tasks=self.tasks,
-            process=Process.sequential,
-            verbose=True,
-            tracing=True,
-            max_rpm=rpm_limit(self._llms()),
         )
