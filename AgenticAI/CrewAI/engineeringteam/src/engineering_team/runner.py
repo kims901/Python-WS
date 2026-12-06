@@ -31,6 +31,86 @@ def _exit_when_ui_exits(ui_pid: int) -> None:
             os._exit(1)
 
 
+def _span_name(event) -> tuple[str, str]:
+    """(label, kind) of the span a CrewAI start event opens."""
+    kind = event.type
+    if kind == "flow_started":
+        return event.flow_name or "Flow", "flow"
+    if kind == "method_execution_started":
+        return event.method_name, "step"
+    if kind == "crew_kickoff_started":
+        return event.crew_name or "Crew", "crew"
+    if kind == "task_started":
+        return event.task_name or getattr(event.task, "name", None) or "task", "task"
+    if kind == "agent_execution_started":
+        return (getattr(event.agent, "role", None) or event.agent_role or "Agent").strip(), "agent"
+    if kind == "llm_call_started":
+        return short_name(event.model or "") or "LLM", "llm"
+    return event.tool_name, "tool"
+
+
+def _register_trace_events(emit) -> None:
+    """Send each CrewAI start/end event as a trace span to the UI.
+
+    CrewAI gives every start event an event_id and parent_event_id, and sets
+    started_event_id on the matching end event, so the spans nest as they ran.
+    """
+    from crewai.events import (
+        AgentExecutionCompletedEvent,
+        AgentExecutionErrorEvent,
+        AgentExecutionStartedEvent,
+        CrewKickoffCompletedEvent,
+        CrewKickoffFailedEvent,
+        CrewKickoffStartedEvent,
+        FlowFinishedEvent,
+        FlowStartedEvent,
+        LLMCallCompletedEvent,
+        LLMCallFailedEvent,
+        LLMCallStartedEvent,
+        MethodExecutionFailedEvent,
+        MethodExecutionFinishedEvent,
+        MethodExecutionStartedEvent,
+        TaskCompletedEvent,
+        TaskFailedEvent,
+        TaskStartedEvent,
+        ToolUsageErrorEvent,
+        ToolUsageFinishedEvent,
+        ToolUsageStartedEvent,
+        crewai_event_bus,
+    )
+
+    starts = (
+        FlowStartedEvent, MethodExecutionStartedEvent, CrewKickoffStartedEvent, TaskStartedEvent,
+        AgentExecutionStartedEvent, LLMCallStartedEvent, ToolUsageStartedEvent,
+    )
+    ends = (
+        FlowFinishedEvent, MethodExecutionFinishedEvent, CrewKickoffCompletedEvent, TaskCompletedEvent,
+        AgentExecutionCompletedEvent, LLMCallCompletedEvent, ToolUsageFinishedEvent,
+    )
+    failures = (
+        MethodExecutionFailedEvent, CrewKickoffFailedEvent, TaskFailedEvent,
+        AgentExecutionErrorEvent, LLMCallFailedEvent, ToolUsageErrorEvent,
+    )
+
+    def on_start(source, event):
+        name, kind = _span_name(event)
+        emit("span_start", id=event.event_id, parent=event.parent_event_id, name=name, kind=kind,
+             at=event.timestamp.timestamp())
+
+    def on_end(error: bool):
+        def handler(source, event):
+            if event.started_event_id:
+                emit("span_end", id=event.started_event_id, error=error, at=event.timestamp.timestamp())
+        return handler
+
+    for event_type in starts:
+        crewai_event_bus.on(event_type)(on_start)
+    for event_type in ends:
+        crewai_event_bus.on(event_type)(on_end(False))
+    for event_type in failures:
+        crewai_event_bus.on(event_type)(on_end(True))
+
+
 def main() -> None:
     signal.signal(signal.SIGTERM, _on_terminate)
     threading.Thread(target=_exit_when_ui_exits, args=(os.getppid(),), daemon=True).start()
@@ -73,6 +153,8 @@ def main() -> None:
         @crewai_event_bus.on(ToolUsageStartedEvent)
         def _tool(source, event):
             emit("tool", agent=(event.agent_role or "").strip(), tool=event.tool_name)
+
+        _register_trace_events(emit)
 
         team = EngineeringTeam(models=job["models"])
         emit("tasks", tasks=[

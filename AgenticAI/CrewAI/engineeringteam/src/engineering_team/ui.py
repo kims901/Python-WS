@@ -24,7 +24,8 @@ from dotenv import load_dotenv
 
 from engineering_team.requirements import requirements
 from engineering_team.model import FREE_PRESET, GPT_PRESET, MODEL_CHOICES, missing_keys, model_label
-from engineering_team.styles import CSS, HEADER_HTML, build_theme, section_title
+from engineering_team.styles import CSS, HEAD_JS, HEADER_HTML, build_theme, section_title
+from engineering_team.tracing.log_tracer import end_span, finish_trace, make_trace_id, render_trace, start_span, start_trace
 from engineering_team.tools.sandbox_tools import SANDBOX_DIR
 
 ENV_FILE = SANDBOX_DIR.parent / ".env"
@@ -66,6 +67,7 @@ class RunState:
     phase: str = "idle"  # idle | building | launching | ready | failed | cancelled
     message: str = ""
     app_url: str = ""
+    trace_id: str = ""
     version: int = 0
 
 
@@ -101,6 +103,12 @@ def apply_event(event: dict) -> None:
             state.version += 1
         elif kind == "log":
             _log(event["text"])
+        elif kind == "span_start":
+            start_span(state.trace_id, event["id"], event.get("parent"), event["name"], event["kind"], event.get("at"))
+            state.version += 1
+        elif kind == "span_end":
+            end_span(state.trace_id, event["id"], event.get("error", False), event.get("at"))
+            state.version += 1
         elif kind == "task_started":
             # Events can arrive out of order: never move a finished task back to running.
             if (task := _task(event.get("task"))) and task.status == "waiting":
@@ -226,6 +234,9 @@ def run_crew(text: str, models: dict[str, str]) -> None:
                 finished = finished or event.get("kind") == "finished"
                 apply_event(event)
         crew_process.wait()
+        with lock:
+            finish_trace(state.trace_id)
+            state.version += 1
 
         if cancel_requested.is_set():
             with lock:
@@ -257,6 +268,8 @@ def run_crew(text: str, models: dict[str, str]) -> None:
             if not state.log or not state.log[-1].endswith(str(e)):
                 _log(f"Error: {e}")
     finally:
+        with lock:
+            finish_trace(state.trace_id)
         crew_process = None
         # Released here, not in build(): closing the browser tab cancels build()
         # but the crew keeps running, and no second crew may start meanwhile.
@@ -314,6 +327,8 @@ def build(text: str, *selected: str):
         with lock:
             state.tasks, state.log = {}, []
             state.phase, state.message, state.app_url = "building", "", ""
+            state.trace_id = make_trace_id()
+            start_trace(state.trace_id, "Engineering Team build")
             state.version += 1
         worker = threading.Thread(target=run_crew, args=(text, models), daemon=True)
         worker.start()  # run_crew releases run_in_progress when the crew is done
@@ -328,7 +343,7 @@ def build(text: str, *selected: str):
         with lock:
             if state.version != seen:
                 seen = state.version
-                update = render_progress(), "\n".join(state.log), render_result()
+                update = render_progress(), render_trace(state.trace_id), "\n".join(state.log), render_result()
         if update:
             # Yield outside the lock: if the tab closes, this generator is never resumed
             # and a lock held across the yield would freeze every other update.
@@ -422,8 +437,8 @@ def refresh(seen: int):
     """Re-render only when the run state changed, so open Output panels stay open."""
     with lock:
         if state.version == seen:
-            return gr.skip(), gr.skip(), gr.skip(), seen
-        return render_progress(), "\n".join(state.log), render_result(), state.version
+            return gr.skip(), gr.skip(), gr.skip(), gr.skip(), seen
+        return render_progress(), render_trace(state.trace_id), "\n".join(state.log), render_result(), state.version
 
 
 def create_ui() -> gr.Blocks:
@@ -459,6 +474,9 @@ def create_ui() -> gr.Blocks:
                     gr.HTML(section_title("2", "Build progress", "Each agent's task, live."))
                     progress = gr.HTML(render_progress())
                 with gr.Column(elem_classes=["section"]):
+                    gr.HTML(section_title("3", "Trace", "Flow steps, crews, tasks, agents, LLM and tool calls as they run."))
+                    trace = gr.HTML(render_trace(None), elem_classes=["trace-box"])
+                with gr.Column(elem_classes=["section"]):
                     gr.HTML(section_title("›", "Activity log"))
                     log = gr.Textbox(
                         show_label=False, lines=12, max_lines=12, autoscroll=True, interactive=False,
@@ -469,7 +487,7 @@ def create_ui() -> gr.Blocks:
         free_button.click(lambda: [FREE_PRESET[key] for key, _, _ in AGENTS], outputs=model_boxes)
         gpt_button.click(lambda: [GPT_PRESET[key] for key, _, _ in AGENTS], outputs=model_boxes)
         build_button.click(
-            build, inputs=[requirements_box, *model_boxes], outputs=[progress, log, result], show_progress="hidden"
+            build, inputs=[requirements_box, *model_boxes], outputs=[progress, trace, log, result], show_progress="hidden"
         )
         cancel_button.click(cancel, show_progress="hidden")
 
@@ -477,14 +495,14 @@ def create_ui() -> gr.Blocks:
         # another tab (or the API) still shows its progress here.
         seen = gr.State(-1)
         gr.Timer(1.0).tick(
-            refresh, inputs=seen, outputs=[progress, log, result, seen], show_progress="hidden"
+            refresh, inputs=seen, outputs=[progress, trace, log, result, seen], show_progress="hidden"
         )
     return demo
 
 
 def main() -> None:
     create_ui().queue(default_concurrency_limit=None).launch(
-        theme=build_theme(), css=CSS, inbrowser=True
+        theme=build_theme(), css=CSS, head=HEAD_JS, inbrowser=True
     )
 
 

@@ -113,6 +113,73 @@ button.pill:hover { background: #e0e7ff !important; }
 .result.ok a { color: #166534; text-decoration: underline; }
 .result.err { background: #fee2e2; color: #991b1b; }
 .result.warn { background: #fef3c7; color: #92400e; }
+
+/* Trace: the component wrapper scrolls, so its scroll position survives each live re-render */
+.trace-box { max-height: 460px; overflow-y: auto !important; padding-right: 4px; }
+.dr-trace-empty { padding: 28px 16px; text-align: center; color: var(--body-text-color-subdued); font-size: 14px;
+    border: 1px dashed var(--border-color-primary); border-radius: 10px; }
+.dr-trace-view { font-size: 12px; color: var(--body-text-color); }
+.dr-trace-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+.dr-trace-id { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--body-text-color-subdued); }
+.dr-trace-status { font-weight: 700; }
+.dr-trace-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dr-trace-metric { border: 1px solid var(--border-color-primary); border-radius: 8px; padding: 8px 10px;
+    background: var(--background-fill-primary); min-width: 0; }
+.dr-trace-metric-count { display: flex; align-items: baseline; gap: 6px; }
+.dr-trace-metric-count strong { font-size: 18px; color: var(--accent); }
+.dr-trace-metric-count span { font-weight: 600; }
+.dr-trace-metric small { display: block; margin-top: 2px; color: var(--body-text-color-subdued);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-trace-errors { color: #991b1b; background: #fee2e2; border-radius: 6px; padding: 4px 10px; margin-bottom: 8px;
+    font-weight: 600; display: inline-block; }
+.dr-trace-tree-controls { display: flex; gap: 6px; margin-bottom: 6px; }
+.dr-trace-tree-controls button { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; }
+.dr-trace-tree { border: 1px solid var(--border-color-primary); border-radius: 8px; padding: 6px 8px;
+    background: var(--background-fill-primary); }
+.dr-span-children { margin-left: 14px; border-left: 1px dashed var(--border-color-primary); padding-left: 6px; }
+.dr-span > summary { list-style: none; cursor: pointer; }
+.dr-span > summary::-webkit-details-marker { display: none; }
+.dr-span-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 38%; align-items: center; gap: 8px;
+    padding: 3px 4px 3px 16px; border-radius: 5px; position: relative; }
+.dr-span-row:hover { background: var(--background-fill-secondary); }
+details.dr-span > summary .dr-span-row::before { content: "▸"; position: absolute; left: 3px; color: var(--body-text-color-subdued); }
+details.dr-span[open] > summary .dr-span-row::before { content: "▾"; }
+.dr-span-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-kind { display: inline-block; min-width: 40px; margin-right: 6px; padding: 0 5px; border-radius: 4px; text-align: center;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; background: #f1f5f9; color: #475569; }
+.dr-duration { text-align: right; font-variant-numeric: tabular-nums; color: var(--body-text-color-subdued); }
+.dr-bar-track { position: relative; height: 8px; border-radius: 4px; background: var(--border-color-primary); overflow: hidden; }
+.dr-bar-track i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #94a3b8; }
+.dr-root-bar i { background: linear-gradient(90deg, #6366f1, #0ea5e9); }
+.dr-flow > .dr-span-row .dr-kind, .dr-flow > summary .dr-kind { background: #e0e7ff; color: #3730a3; }
+.dr-step > summary .dr-kind, .dr-step > .dr-span-row .dr-kind { background: #ede9fe; color: #5b21b6; }
+.dr-crew > summary .dr-kind, .dr-crew > .dr-span-row .dr-kind { background: #e0f2fe; color: #075985; }
+.dr-task > summary .dr-kind, .dr-task > .dr-span-row .dr-kind { background: #fef3c7; color: #92400e; }
+.dr-agent > summary .dr-kind, .dr-agent > .dr-span-row .dr-kind { background: #dcfce7; color: #166534; }
+.dr-llm > summary .dr-kind, .dr-llm > .dr-span-row .dr-kind { background: #fae8ff; color: #86198f; }
+.dr-tool > summary .dr-kind, .dr-tool > .dr-span-row .dr-kind { background: #ffedd5; color: #9a3412; }
+.dr-flow > summary .dr-bar-track i, .dr-step > summary .dr-bar-track i { background: #6366f1; }
+.dr-crew > summary .dr-bar-track i, .dr-task > summary .dr-bar-track i { background: #0ea5e9; }
+.dr-agent > summary .dr-bar-track i, .dr-agent > .dr-span-row .dr-bar-track i { background: #16a34a; }
+.dr-llm > .dr-span-row .dr-bar-track i, .dr-llm > summary .dr-bar-track i { background: #c026d3; }
+.dr-tool > .dr-span-row .dr-bar-track i, .dr-tool > summary .dr-bar-track i { background: #ea580c; }
+.dr-running > summary .dr-bar-track i, .dr-running > .dr-span-row .dr-bar-track i { animation: pulse 1.6s ease-in-out infinite; }
+.dr-error > summary .dr-span-label, .dr-error > .dr-span-row .dr-span-label { color: #dc2626; }
+.dr-error > summary .dr-bar-track i, .dr-error > .dr-span-row .dr-bar-track i { background: #dc2626; }
+"""
+
+# Expand/collapse every span of the trace tree. Delegated from the document because
+# the trace HTML is replaced on each refresh (scripts inside gr.HTML do not run).
+HEAD_JS = """
+<script>
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-trace-action]");
+  if (!button) return;
+  const open = button.dataset.traceAction === "expand";
+  button.closest(".dr-trace-view").querySelectorAll("details.dr-span").forEach((d) => { d.open = open; });
+});
+</script>
 """
 
 LOGO_SVG = (
