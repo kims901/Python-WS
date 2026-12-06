@@ -8,7 +8,7 @@ services:
     rootDir: AgenticAI/CrewAI/engineeringteam   # dockerfilePath and dockerContext are relative to this
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: 1c-2g            # 1 CPU / 2 GB: a build runs the UI, the crew and the generated app at once
+    plan: free             # no cost; 0.1 CPU / 512 MB may run out of memory during a build: switch to 1c-2g if it does
     numInstances: 1        # build state is kept in memory: never scale out
     healthCheckPath: /healthz
     autoDeployTrigger: commit

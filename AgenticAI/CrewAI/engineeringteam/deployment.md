@@ -41,7 +41,7 @@ uv is needed at runtime, not only to install: every build resets `sandbox/` with
 
 ## Option A: deploy with the Blueprint (recommended)
 
-1. In the Render Dashboard, click **New → Blueprint**.
+1. In the Render Dashboard, (https://dashboard.render.com/) click **New → Blueprint**.
 2. Connect GitHub and select the repository `kims901/Python-WS`.
 3. `render.yaml` is not at the repository root, so set **Blueprint Path** to:
    ```
@@ -67,7 +67,7 @@ Render reads `sync: false` values only when the Blueprint is first created. To c
    | Root Directory | `AgenticAI/CrewAI/engineeringteam` |
    | Dockerfile Path | `./Dockerfile` |
    | Docker Build Context | `.` |
-   | Instance type | 1 CPU / 2 GB (`1c-2g`), see below |
+   | Instance type | Free, or 1 CPU / 2 GB (`1c-2g`) for reliable builds, see below |
    | Health Check Path | `/healthz` |
 
 3. Under **Environment**, add `GEMINI_API_KEY` and/or `OPENAI_API_KEY`, `APP_PASSWORD`, and optionally `APP_USERNAME`.
@@ -92,8 +92,9 @@ The UI checks the selected models' keys before a build starts and reports any ke
 
 During a build the container runs three Python processes at once: the builder UI, the crew (CrewAI and the model clients) and, at the end, the generated Gradio app, plus `uv` installing gradio into the sandbox.
 
-- **`1c-2g` (1 CPU, 2 GB)** is the recommended starting point and is the plan in `render.yaml`.
-- **`0.5c-512mb` or `free`** may run out of memory during a build; Render then restarts the service and the build is lost.
+- **`free` (0.1 CPU, 512 MB)** is the plan in `render.yaml`, so the Blueprint deploys without payment details. It is slow and may run out of memory during a build; Render then restarts the service and the build is lost.
+- **`1c-2g` (1 CPU, 2 GB)** is the reliable choice if the free type keeps restarting: change `plan:` in `render.yaml`, or pick the instance type under the service's **Settings**.
+- **`0.5c-512mb`** (Starter) costs less than `1c-2g` but has the same 512 MB memory risk as `free`.
 - The **free** type also stops after 15 minutes without incoming traffic and takes about a minute to start again. An open builder page keeps it awake, because it polls every second.
 
 Check Render's pricing page for current prices before choosing.
