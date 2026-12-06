@@ -343,7 +343,7 @@ def build(text: str, *selected: str):
         with lock:
             if state.version != seen:
                 seen = state.version
-                update = render_progress(), render_trace(state.trace_id), "\n".join(state.log), render_result()
+                update = render_progress(), render_trace(state.trace_id), render_log(), render_result()
         if update:
             # Yield outside the lock: if the tab closes, this generator is never resumed
             # and a lock held across the yield would freeze every other update.
@@ -417,6 +417,21 @@ def render_progress() -> str:
     {''.join(cards)}"""
 
 
+def render_log() -> str:
+    if not state.log:
+        return "<div class='empty'>Build events will appear here once the build starts.</div>"
+    rows = []
+    for line in state.log:
+        stamp, _, text = line.partition("  ")
+        lowered = text.lower()
+        tone = (" log-err" if "error" in lowered or "failed" in lowered
+                else " log-ok" if "finished" in lowered or "running at" in lowered
+                else " log-warn" if "cancel" in lowered else "")
+        rows.append(f"<div class='log-row{tone}'><span class='log-time'>{html.escape(stamp)}</span>"
+                    f"<span class='log-text'>{html.escape(text)}</span></div>")
+    return f"<div class='log-list'>{''.join(rows)}</div>"
+
+
 def render_result() -> str:
     if state.phase == "launching":
         return "<div class='result info'>All tasks done. Starting the generated app…</div>"
@@ -438,7 +453,29 @@ def refresh(seen: int):
     with lock:
         if state.version == seen:
             return gr.skip(), gr.skip(), gr.skip(), gr.skip(), seen
-        return render_progress(), render_trace(state.trace_id), "\n".join(state.log), render_result(), state.version
+        return render_progress(), render_trace(state.trace_id), render_log(), render_result(), state.version
+
+
+def button_states(seen: tuple | None):
+    """Build is enabled only when no build runs; Cancel only while the build process runs.
+
+    Updates only when the states change, so a click is never undone by a stale refresh.
+    """
+    process = crew_process
+    current = (not run_in_progress.locked(), process is not None and process.poll() is None)
+    if list(current) == list(seen or ()):
+        return gr.skip(), gr.skip(), seen
+    can_build, can_cancel = current
+    return gr.update(interactive=can_build), gr.update(interactive=can_cancel), current
+
+
+def requirement_stats(text: str) -> str:
+    words = len(text.split())
+    lines = len([line for line in text.splitlines() if line.strip()])
+    hint = "Ready to build" if words >= 15 else "Add more detail for a better result"
+    css = "ok" if words >= 15 else "low"
+    return (f"<div class='req-footer'><span class='req-hint {css}'>{hint}</span>"
+            f"<span>{lines} line{'' if lines == 1 else 's'} · {words} word{'' if words == 1 else 's'}</span></div>")
 
 
 def create_ui() -> gr.Blocks:
@@ -462,12 +499,21 @@ def create_ui() -> gr.Blocks:
             with gr.Column(scale=5):
                 with gr.Column(elem_classes=["section"]):
                     gr.HTML(section_title("1", "Requirements", "Describe the app you want the team to build."))
-                    requirements_box = gr.Textbox(
-                        show_label=False, value=requirements.strip(), lines=14, max_lines=30
-                    )
+                    with gr.Group(elem_classes=["req-editor"]):
+                        with gr.Row(elem_classes=["req-toolbar"], equal_height=True):
+                            gr.HTML("<div class='req-label'>Specification</div>")
+                            example_button = gr.Button("Load example", size="sm", scale=0, min_width=0, elem_classes=["req-tool"])
+                            clear_button = gr.Button("Clear", size="sm", scale=0, min_width=0, elem_classes=["req-tool"])
+                        requirements_box = gr.Textbox(
+                            show_label=False, value=requirements.strip(), lines=16, max_lines=30,
+                            placeholder="Describe the app: who uses it, what they can do, and the rules it must enforce.\n"
+                                        "Group features under short headings and list them with '-' bullets.",
+                            elem_classes=["req-input"],
+                        )
+                        requirements_stats = gr.HTML(requirement_stats(requirements.strip()))
                 with gr.Row():
                     build_button = gr.Button("Build app", variant="primary", size="lg", scale=3)
-                    cancel_button = gr.Button("Cancel build", variant="stop", size="lg", scale=1)
+                    cancel_button = gr.Button("Cancel build", variant="stop", size="lg", scale=1, interactive=False)
                 result = gr.HTML()
             with gr.Column(scale=6):
                 with gr.Column(elem_classes=["section"]):
@@ -477,25 +523,38 @@ def create_ui() -> gr.Blocks:
                     gr.HTML(section_title("3", "Trace", "Flow steps, crews, tasks, agents, LLM and tool calls as they run."))
                     trace = gr.HTML(render_trace(None), elem_classes=["trace-box"])
                 with gr.Column(elem_classes=["section"]):
-                    gr.HTML(section_title("›", "Activity log"))
-                    log = gr.Textbox(
-                        show_label=False, lines=12, max_lines=12, autoscroll=True, interactive=False,
-                        elem_classes=["console"],
-                    )
+                    gr.HTML(section_title("4", "Activity log", "Timestamped events from the build, newest at the bottom."))
+                    log = gr.HTML(render_log(), elem_classes=["log-box"])
         gr.HTML("<div class='footer-note'>Built with CrewAI and Gradio · the generated app opens in a new tab when the build finishes</div>")
 
+        requirements_box.change(requirement_stats, inputs=requirements_box, outputs=requirements_stats,
+                                 show_progress="hidden", queue=False)
+        example_button.click(lambda: requirements.strip(), outputs=requirements_box, queue=False)
+        clear_button.click(lambda: "", outputs=requirements_box, queue=False)
         free_button.click(lambda: [FREE_PRESET[key] for key, _, _ in AGENTS], outputs=model_boxes)
         gpt_button.click(lambda: [GPT_PRESET[key] for key, _, _ in AGENTS], outputs=model_boxes)
+        # Swap the buttons at once on click; the timer below corrects them if the build does not start.
         build_button.click(
+            lambda: (gr.update(interactive=False), gr.update(interactive=True)),
+            outputs=[build_button, cancel_button], queue=False, show_progress="hidden",
+        ).then(
             build, inputs=[requirements_box, *model_boxes], outputs=[progress, trace, log, result], show_progress="hidden"
         )
-        cancel_button.click(cancel, show_progress="hidden")
+        cancel_button.click(
+            lambda: gr.update(interactive=False), outputs=cancel_button, queue=False, show_progress="hidden",
+        ).then(cancel, show_progress="hidden")
 
         # Every open tab polls the shared run state, so a build started from
         # another tab (or the API) still shows its progress here.
         seen = gr.State(-1)
-        gr.Timer(1.0).tick(
+        buttons_seen = gr.State(None)
+        timer = gr.Timer(1.0)
+        timer.tick(
             refresh, inputs=seen, outputs=[progress, trace, log, result, seen], show_progress="hidden"
+        )
+        timer.tick(
+            button_states, inputs=buttons_seen, outputs=[build_button, cancel_button, buttons_seen],
+            show_progress="hidden",
         )
     return demo
 

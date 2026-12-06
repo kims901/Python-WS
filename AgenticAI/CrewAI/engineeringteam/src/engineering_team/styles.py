@@ -63,9 +63,6 @@ CSS = """
 button.pill { border-radius: 999px !important; font-size: 12px !important; font-weight: 600 !important;
     padding: 5px 12px !important; border: 1px solid #c7d2fe !important; background: #eef2ff !important; color: #3730a3 !important; }
 button.pill:hover { background: #e0e7ff !important; }
-.console textarea { background: #0b1220 !important; color: #cbd5e1 !important; border-radius: 8px !important;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; font-size: 12px !important;
-    line-height: 1.55 !important; border: 1px solid #1e293b !important; }
 .footer-note { text-align: center; font-size: 12px; color: var(--body-text-color-subdued); padding: 8px 0 2px; }
 
 /* Progress */
@@ -114,8 +111,56 @@ button.pill:hover { background: #e0e7ff !important; }
 .result.err { background: #fee2e2; color: #991b1b; }
 .result.warn { background: #fef3c7; color: #92400e; }
 
+/* Requirements editor */
+.section .section-sub { margin-bottom: 0; }
+.req-editor { border: 1px solid var(--border-color-primary) !important; border-radius: 10px !important;
+    overflow: hidden; background: var(--background-fill-primary) !important; box-shadow: none !important;
+    transition: border-color .15s, box-shadow .15s; margin-top: 2px !important; gap: 0 !important; padding: 0 !important; }
+.req-editor:focus-within { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(79,70,229,.15) !important; }
+/* Strip the borders, padding and radius Gradio puts on every block inside the group */
+.req-editor .styler, .req-editor .block, .req-editor .form, .req-editor .html-container, .req-editor .prose {
+    border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important;
+    margin: 0 !important; gap: 0 !important; min-height: 0 !important; background: transparent !important; }
+.req-toolbar { align-items: center !important; flex-wrap: nowrap !important; gap: 4px !important; padding: 4px 6px 4px 12px !important;
+    border-bottom: 1px solid var(--border-color-primary) !important; background: var(--background-fill-secondary) !important; }
+.req-toolbar > * { background: transparent !important; flex: 0 0 auto !important; min-width: 0 !important; }
+.req-toolbar > *:first-child { flex: 1 1 auto !important; }
+.req-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--body-text-color-subdued); }
+button.req-tool { white-space: nowrap !important; font-size: 12px !important; font-weight: 600 !important;
+    padding: 3px 10px !important; min-height: 0 !important; line-height: 1.4 !important; border-radius: 6px !important;
+    width: auto !important; min-width: 0 !important; box-shadow: none !important;
+    border: 1px solid transparent !important; background: transparent !important; color: var(--body-text-color-subdued) !important; }
+button.req-tool:hover { border-color: var(--border-color-primary) !important; background: var(--background-fill-primary) !important;
+    color: var(--body-text-color) !important; }
+.req-input textarea { border: none !important; box-shadow: none !important; border-radius: 0 !important;
+    background: var(--background-fill-primary) !important; padding: 10px 14px !important; font-size: 14px !important;
+    line-height: 1.5 !important; resize: vertical; color: var(--body-text-color) !important; }
+.req-input textarea::placeholder { color: var(--body-text-color-subdued); opacity: .7; }
+.req-footer { display: flex; justify-content: space-between; align-items: center; padding: 5px 12px;
+    font-size: 12px; color: var(--body-text-color-subdued); border-top: 1px solid var(--border-color-primary);
+    background: var(--background-fill-secondary); font-variant-numeric: tabular-nums; }
+.req-hint::before { content: "●"; margin-right: 6px; font-size: 9px; vertical-align: 1px; }
+.req-hint.ok::before { color: #16a34a; }
+.req-hint.low::before { color: #f59e0b; }
+
 /* Trace: the component wrapper scrolls, so its scroll position survives each live re-render */
-.trace-box { max-height: 460px; overflow-y: auto !important; padding-right: 4px; }
+.trace-box { max-height: 460px; overflow-y: auto !important; }
+
+/* Activity log: same card look as Build progress and Trace; the wrapper scrolls */
+.log-box { max-height: 340px; overflow-y: auto !important; }
+.log-list { border: 1px solid var(--border-color-primary); border-radius: 8px; background: var(--background-fill-primary);
+    padding: 4px 0; font-size: 12px; }
+.log-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 4px 12px;
+    border-left: 3px solid transparent; line-height: 1.5; }
+.log-row:nth-child(even) { background: var(--background-fill-secondary); }
+.log-time { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--body-text-color-subdued);
+    font-variant-numeric: tabular-nums; }
+.log-text { color: var(--body-text-color); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log-row.log-ok { border-left-color: #16a34a; }
+.log-row.log-warn { border-left-color: #f59e0b; }
+.log-row.log-err { border-left-color: #dc2626; }
+.log-row.log-err .log-text { color: #b91c1c; }
 .dr-trace-empty { padding: 28px 16px; text-align: center; color: var(--body-text-color-subdued); font-size: 14px;
     border: 1px dashed var(--border-color-primary); border-radius: 10px; }
 .dr-trace-view { font-size: 12px; color: var(--body-text-color); }
@@ -173,6 +218,19 @@ details.dr-span[open] > summary .dr-span-row::before { content: "▾"; }
 # the trace HTML is replaced on each refresh (scripts inside gr.HTML do not run).
 HEAD_JS = """
 <script>
+// Keep the activity log pinned to the newest line, unless the reader has scrolled up.
+const pinned = new WeakMap();
+document.addEventListener("scroll", (event) => {
+  const box = event.target;
+  if (box.classList && box.classList.contains("log-box")) {
+    pinned.set(box, box.scrollHeight - box.scrollTop - box.clientHeight < 24);
+  }
+}, true);
+new MutationObserver(() => {
+  document.querySelectorAll(".log-box").forEach((box) => {
+    if (pinned.get(box) !== false) box.scrollTop = box.scrollHeight;
+  });
+}).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-trace-action]");
   if (!button) return;

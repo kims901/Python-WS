@@ -2,16 +2,23 @@
 from engineering_team.styles import theme_requirements
 
 requirements = """
-A simple account management system for a trading simulation platform.
-The system should allow users to create an account, deposit funds, and withdraw funds.
-The system should allow users to record that they have bought or sold shares, providing a quantity.
-The system should calculate the total value of the user's portfolio, and the profit or loss from the initial deposit.
-The system should be able to report the holdings of the user at any point in time.
-The system should be able to report the profit or loss of the user at any point in time.
-The system should be able to list the transactions that the user has made over time.
-The system should prevent the user from withdrawing funds that would leave them with a negative balance, or
- from buying more shares than they can afford, or selling shares that they don't have.
- The system has access to a function get_share_price(symbol) which returns the current price of a share, and includes a test implementation that returns fixed prices for AAPL, TSLA, GOOGL.
+Trading simulation platform: account management
+
+Accounts
+- Users can create an account, deposit funds and withdraw funds.
+- A withdrawal that would leave a negative balance is rejected.
+
+Trading
+- Users record that they bought or sold shares of a symbol, with a quantity.
+- A purchase the user cannot afford, or a sale of shares they do not hold, is rejected.
+- Share prices come from get_share_price(symbol), which returns the current price.
+  Include a test implementation that returns fixed prices for AAPL, TSLA and GOOGL.
+
+Reporting
+- The total value of the user's portfolio.
+- The profit or loss relative to the initial deposit, at any point in time.
+- The user's holdings at any point in time.
+- A list of all transactions the user has made over time.
 """
 
 AUTH_REQUIREMENTS = """
