@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic AI Engineering Team: agents, tools and MCP</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  .formula { left: 64px; top: 286px; width: 1072px; height: 84px; padding: 0 24px; display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 600; color: var(--soft); }
+  .formula .op { color: var(--muted); font-weight: 400; font-size: 20px; }
+  .table { left: 64px; top: 400px; width: 1072px; }
+  .row { display: grid; grid-template-columns: 250px 190px 1fr 210px; align-items: center; gap: 16px;
+    padding: 18px 22px; border-radius: 16px; margin-bottom: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .row.head { background: transparent; border: none; padding: 0 22px 4px; margin-bottom: 6px; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .who b { display: block; font-size: 18px; }
+  .who small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+  .cell { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cell .chip { font-size: 13px; padding: 4px 10px; }
+  .none { font-size: 14px; color: #64748b; }
+  .footer { bottom: 34px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="eyebrow">CrewAI agents · Tools · MCP servers</div>
+    <div class="title">Specialists with <em>their own tools</em></div>
+    <div class="sub">Each agent is configured in YAML and given only the model, tools and MCP servers its job needs.</div>
+  </div>
+
+  <div class="abs panel formula">
+    <span class="chip agent">Role</span><span class="op">+</span><span class="chip agent">Goal</span><span class="op">+</span>
+    <span class="chip agent">Backstory</span><span class="op">+</span><span class="chip llm">LLM</span><span class="op">+</span>
+    <span class="chip tool">Tools</span><span class="op">+</span><span class="chip mcp">MCP servers</span><span class="op">=</span>
+    <span style="color:var(--text);font-weight:700">a CrewAI agent</span>
+  </div>
+
+  <div class="abs table">
+    <div class="row head"><span class="label">Agent</span><span class="label">Default LLM</span><span class="label">CrewAI tools</span><span class="label">MCP server</span></div>
+
+    <div class="row">
+      <div class="who"><span class="icon i-agent"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+        <div><b>Engineering Lead</b><small>Design, contract, delegation</small></div></div>
+      <div class="cell"><span class="chip llm">Gemini Flash</span></div>
+      <div class="cell"><span class="none">None: plans, does not write code</span></div>
+      <div class="cell"><span class="chip mcp">Context7</span></div>
+    </div>
+
+    <div class="row">
+      <div class="who"><span class="icon i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>
+        <div><b>Backend Engineer</b><small>Business logic, per-user data</small></div></div>
+      <div class="cell"><span class="chip llm">Gemini Flash-Lite</span></div>
+      <div class="cell"><span class="chip tool">List files</span><span class="chip tool">Read file</span><span class="chip tool">Write file</span><span class="chip tool">Run Python</span></div>
+      <div class="cell"><span class="none">None</span></div>
+    </div>
+
+    <div class="row">
+      <div class="who"><span class="icon i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <div><b>Frontend Engineer</b><small>Themed UI, integration</small></div></div>
+      <div class="cell"><span class="chip llm">Gemini Flash</span></div>
+      <div class="cell"><span class="chip tool">List files</span><span class="chip tool">Read file</span><span class="chip tool">Write file</span><span class="chip tool">Run Python</span></div>
+      <div class="cell"><span class="chip mcp">Context7</span></div>
+    </div>
+
+    <div class="row">
+      <div class="who"><span class="icon i-agent"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></span>
+        <div><b>Test Engineer</b><small>Unit tests, defect fixing</small></div></div>
+      <div class="cell"><span class="chip llm">Gemini Flash-Lite</span></div>
+      <div class="cell"><span class="chip tool">List files</span><span class="chip tool">Read file</span><span class="chip tool">Write file</span><span class="chip tool">Run Python</span></div>
+      <div class="cell"><span class="none">None</span></div>
+    </div>
+  </div>
+
+  <div class="abs" style="left:64px;top:900px;width:1072px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+    <div class="panel" style="padding:20px 22px;height:180px;border-color:rgba(232,121,249,.35)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="icon sm i-llm"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span><span class="h3" style="font-size:18px">Model routing</span></div>
+      <div class="p" style="margin-top:10px;font-size:15px">Any agent can switch from free Gemini to low-cost GPT-5 nano or GPT-5.4 nano, chosen per agent.</div>
+    </div>
+    <div class="panel" style="padding:20px 22px;height:180px;border-color:rgba(251,191,36,.35)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="icon sm i-tool"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="h3" style="font-size:18px">Custom tools</span></div>
+      <div class="p" style="margin-top:10px;font-size:15px">Built with CrewAI's @tool decorator: a sandboxed uv project with a run time limit and cancellation.</div>
+    </div>
+    <div class="panel" style="padding:20px 22px;height:180px;border-color:rgba(45,212,191,.35)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="icon sm i-mcp"><svg viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span class="h3" style="font-size:18px">MCP integration</span></div>
+      <div class="p" style="margin-top:10px;font-size:15px">Context7 is attached by URL; CrewAI discovers its tools at start-up and exposes them to the agent.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="legend"><span><i style="background:var(--agent)"></i>Agents</span><span><i style="background:var(--llm)"></i>LLMs</span><span><i style="background:var(--tool)"></i>Tools</span><span><i style="background:var(--mcp)"></i>MCP</span></div>
+    <div>3 / 5</div>
+  </div>
+</body>
+</html>

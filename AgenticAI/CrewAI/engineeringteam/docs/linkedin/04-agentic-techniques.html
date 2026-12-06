@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic AI Engineering Team: techniques</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  .grid { left: 64px; top: 310px; width: 1072px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .t { padding: 24px 26px; height: 176px; display: flex; gap: 18px; }
+  .t .n { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+  .t .h3 { margin-top: 4px; font-size: 20px; }
+  .t .p { margin-top: 8px; font-size: 15.5px; }
+  .footer { bottom: 40px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="eyebrow">Agentic AI techniques</div>
+    <div class="title">What makes it <em>agentic</em></div>
+    <div class="sub">The agents plan, act through tools, check their own work and correct it, without a human in the loop.</div>
+  </div>
+
+  <div class="abs grid">
+    <div class="panel t"><span class="icon i-flow"><svg viewBox="0 0 24 24"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <div><div class="n">01 · PLANNING</div><div class="h3">Plan, then delegate</div><div class="p">A lead agent breaks the goal into a design and assigns each part to a specialist.</div></div></div>
+
+    <div class="panel t"><span class="icon i-flow"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+      <div><div class="n">02 · STRUCTURED HAND-OFFS</div><div class="h3">Contract-first</div><div class="p">Agents pass typed Pydantic outputs, not free text, so each one knows exactly what to build.</div></div></div>
+
+    <div class="panel t"><span class="icon i-flow"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5M21 3l-7 7M3 3l7 7M12 22v-8"/></svg></span>
+      <div><div class="n">03 · ORCHESTRATION</div><div class="h3">Parallel fan-out, fan-in</div><div class="p">Independent work runs at the same time; event listeners join the results.</div></div></div>
+
+    <div class="panel t"><span class="icon i-tool"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <div><div class="n">04 · TOOL USE</div><div class="h3">Act, observe, adjust</div><div class="p">Agents write and execute code, read the real output and decide their next step from it.</div></div></div>
+
+    <div class="panel t"><span class="icon i-mcp"><svg viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+      <div><div class="n">05 · GROUNDING VIA MCP</div><div class="h3">Current knowledge</div><div class="p">The Model Context Protocol gives agents live documentation instead of stale training data.</div></div></div>
+
+    <div class="panel t"><span class="icon i-ok"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+      <div><div class="n">06 · SELF-CORRECTION</div><div class="h3">Test-and-fix loops</div><div class="p">Agents run tests and validation scripts and keep fixing defects until they pass.</div></div></div>
+
+    <div class="panel t"><span class="icon i-llm"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+      <div><div class="n">07 · MODEL ROUTING</div><div class="h3">Right model per agent</div><div class="p">Gemini or GPT is chosen per role to balance cost, speed and reasoning depth.</div></div></div>
+
+    <div class="panel t"><span class="icon i-agent"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <div><div class="n">08 · OBSERVABILITY</div><div class="h3">Live tracing</div><div class="p">Every step, agent, LLM call and tool call is traced as it happens, with timings and errors.</div></div></div>
+  </div>
+
+  <div class="footer">
+    <div>Built with CrewAI · Gemini · OpenAI · Context7 MCP · Gradio · Docker · Render</div>
+    <div>4 / 5</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic AI Engineering Team: live app</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  .browser { left: 64px; top: 300px; width: 1072px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(56, 189, 248, .12); background: #0f172a; }
+  .bar { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #111827;
+    border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .url { margin-left: 18px; flex: 1; height: 28px; border-radius: 8px; background: #1f2937; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; font-size: 14px; color: var(--soft); }
+  .url svg { width: 13px; height: 13px; fill: none; stroke: #4ade80; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .browser img { display: block; width: 1072px; height: 744px; object-fit: cover; object-position: top; }
+  .footer { bottom: 34px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="eyebrow">Live application</div>
+    <div class="title">From requirements to <em>running app</em></div>
+    <div class="sub">Pick a model for each agent, describe the app and follow every agent, LLM call and tool call live.</div>
+  </div>
+
+  <div class="abs browser">
+    <div class="bar">
+      <span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#4ade80"></span>
+      <div class="url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>engineering-team-uvgz.onrender.com</div>
+    </div>
+    <img src="builder-ui.png" alt="Engineering Team builder UI">
+  </div>
+
+  <div class="footer">
+    <div>CrewAI · Gemini · OpenAI · Context7 MCP · Gradio · FastAPI · Docker · Render</div>
+    <div>5 / 5</div>
+  </div>
+</body>
+</html>

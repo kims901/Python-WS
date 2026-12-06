@@ -28,7 +28,7 @@ class EngineeringTeam():
     tasks: list[Task]
 
     def __init__(self, models: dict[str, str] | None = None):
-        """models maps an agent key from agents.yaml to an LLM such as "openai/gpt-5.5";
+        """models maps an agent key from agents.yaml to an LLM such as "openai/gpt-5-nano";
         agents not listed keep the llm set in agents.yaml."""
         self.models = models or {}
 

@@ -1,0 +1,74 @@
+/* Shared look for the LinkedIn images: 1200 x 1200, dark, one colour per concept. */
+:root {
+  --bg: #070b18;
+  --panel: rgba(255, 255, 255, .045);
+  --panel-2: rgba(255, 255, 255, .075);
+  --line: rgba(255, 255, 255, .12);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --soft: #cbd5e1;
+  --agent: #818cf8;   /* agents */
+  --llm: #e879f9;     /* models */
+  --tool: #fbbf24;    /* CrewAI tools */
+  --mcp: #2dd4bf;     /* MCP servers */
+  --flow: #38bdf8;    /* orchestration */
+  --ok: #4ade80;      /* results */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1200px; height: 1200px; overflow: hidden; }
+body {
+  position: relative; color: var(--text);
+  font-family: "Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(900px 600px at 100% 0%, rgba(56, 189, 248, .16), transparent 60%),
+    radial-gradient(800px 700px at 0% 100%, rgba(129, 140, 248, .18), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+.abs { position: absolute; }
+svg.wires { position: absolute; inset: 0; width: 1200px; height: 1200px; pointer-events: none; }
+
+/* Header */
+.eyebrow { font-size: 15px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--flow); }
+.title { font-size: 54px; font-weight: 800; letter-spacing: -.025em; line-height: 1.05; margin-top: 12px; }
+.title em { font-style: normal; background: linear-gradient(90deg, #a5b4fc, #38bdf8 60%, #2dd4bf);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { font-size: 21px; line-height: 1.45; color: var(--soft); margin-top: 14px; max-width: 980px; }
+.header { position: absolute; left: 64px; top: 60px; right: 64px; }
+.pager { position: absolute; top: 64px; right: 64px; font-size: 14px; font-weight: 700; color: var(--muted);
+  letter-spacing: .12em; }
+
+/* Building blocks */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.sm { width: 34px; height: 34px; border-radius: 9px; }
+.icon.sm svg { width: 18px; height: 18px; }
+.i-agent { color: var(--agent); background: rgba(129, 140, 248, .14); border: 1px solid rgba(129, 140, 248, .4); }
+.i-llm   { color: var(--llm);   background: rgba(232, 121, 249, .12); border: 1px solid rgba(232, 121, 249, .4); }
+.i-tool  { color: var(--tool);  background: rgba(251, 191, 36, .12);  border: 1px solid rgba(251, 191, 36, .4); }
+.i-mcp   { color: var(--mcp);   background: rgba(45, 212, 191, .12);  border: 1px solid rgba(45, 212, 191, .4); }
+.i-flow  { color: var(--flow);  background: rgba(56, 189, 248, .12);  border: 1px solid rgba(56, 189, 248, .4); }
+.i-ok    { color: var(--ok);    background: rgba(74, 222, 128, .12);  border: 1px solid rgba(74, 222, 128, .4); }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; white-space: nowrap;
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--soft); }
+.chip.mono, .mono { font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace; font-weight: 500; }
+.chip.agent { color: #c7d2fe; border-color: rgba(129, 140, 248, .45); background: rgba(129, 140, 248, .12); }
+.chip.llm   { color: #f5d0fe; border-color: rgba(232, 121, 249, .45); background: rgba(232, 121, 249, .10); }
+.chip.tool  { color: #fde68a; border-color: rgba(251, 191, 36, .45);  background: rgba(251, 191, 36, .10); }
+.chip.mcp   { color: #99f6e4; border-color: rgba(45, 212, 191, .45);  background: rgba(45, 212, 191, .10); }
+.chip.flow  { color: #bae6fd; border-color: rgba(56, 189, 248, .45);  background: rgba(56, 189, 248, .10); }
+.chip.ok    { color: #bbf7d0; border-color: rgba(74, 222, 128, .45);  background: rgba(74, 222, 128, .10); }
+
+.label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.h3 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+.p { font-size: 16px; line-height: 1.45; color: var(--soft); }
+
+/* Footer */
+.footer { position: absolute; left: 64px; right: 64px; bottom: 50px; display: flex; justify-content: space-between;
+  align-items: center; font-size: 14px; color: var(--muted); }
+.legend { display: flex; gap: 18px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
