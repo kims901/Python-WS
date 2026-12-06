@@ -5,11 +5,11 @@ design_task:
     IMPORTANT: Only output the design in markdown format, laying out the module(s), classes, functions.
     Do not actually write any code. Function or method signatures only.
     You should assign work to the following engineers: backend_engineer, frontend_engineer, test_engineer.
-    The backend_engineer should write the backend python code, including user sign up, login and per-user data
-    as described in the USER ACCOUNT & LOGIN REQUIREMENTS.
+    The backend_engineer should write the backend python code, including username-only users and per-user data
+    as described in the USER REQUIREMENTS (no sign up, no passwords).
     The frontend_engineer should make a gradio app, styled according to the UI / THEME REQUIREMENTS in the requirements.
     Include a short "UI Design" section describing the layout, colour palette and key visual components for that theme.
-    The test_engineer should write unit tests for the backend module, including sign up and login.
+    The test_engineer should write unit tests for the backend module, including the username-only user handling.
     All engineers will be working in the same sandbox directory. There is no directory structure, all files are in the same directory.
     Everything runs in a uv project with gradio installed.
   expected_output: >
@@ -31,8 +31,9 @@ code_task:
 frontend_task:
   description: >
     Write a gradio UI in a module app.py that demonstrates the backend code, as described in the design.
-    Support multiple users: start on a Login / Sign Up screen, let a user create an account and then log in with it,
-    keep the logged-in user in gr.State, and offer Log Out, as described in the USER ACCOUNT & LOGIN REQUIREMENTS.
+    Support multiple users by username only: start on a screen with a single Username field and a Continue button
+    (no sign up, no password), keep the current user in gr.State, and offer a Switch user button,
+    as described in the USER REQUIREMENTS.
     Have the UI be polished and styled to match the UI / THEME REQUIREMENTS
     at the end of the requirements (e.g. a trading-platform look for a trading app, a game style for a game).
     Apply the theme with a gr.themes theme plus custom CSS passed to demo.launch(theme=..., css=...)
@@ -88,8 +89,9 @@ test_task:
   description: >
     Write unit tests for the backend module, in a single test file, using the stdlib `unittest` module.
     Do not write tests for app.py (the gradio frontend).
-    Include tests for sign up (duplicate usernames, weak passwords), login (correct and wrong credentials),
-    that passwords are not stored in plain text, and that one user cannot see or change another user's data.
+    Include tests that a new username creates a user, that the same username (any case, surrounding spaces ignored)
+    returns the same user and their data, that an empty username is rejected,
+    and that one user cannot see or change another user's data.
     Fix any errors in the backend code so that the unit tests pass.
     Keep working until all unit tests pass.
     If you change any backend code, ensure that the unit tests pass and that the gradio app in app.py will still work.

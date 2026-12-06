@@ -110,26 +110,27 @@ def select_ui_style(text: str) -> tuple[str, str]:
 
 
 AUTH_REQUIREMENTS = """
-USER ACCOUNT & LOGIN REQUIREMENTS:
-The app must support multiple users, each with their own login.
+USER REQUIREMENTS (username only — no sign up, no passwords):
+The app supports multiple users, identified only by a username. There is no account creation and no password.
 Backend:
-- A user/auth manager that lets a new user sign up with a username and password (plus any profile fields the domain needs).
-- Usernames must be unique (case-insensitive); reject empty usernames and passwords shorter than 6 characters.
-- Store passwords only as salted hashes using the standard library (hashlib.pbkdf2_hmac with a random salt from os.urandom / secrets); never store or return plain-text passwords.
-- A login function that verifies the username and password and returns the user's id, raising a clear error on a wrong username or password.
-- Every user owns their own data (for example their account, balance, holdings and transactions); one user must never see or change another user's data.
-- Keep all data in memory (no database needed).
+- A simple user manager that returns the user for a username, creating that user automatically the first time
+  the username is used.
+- Usernames are trimmed and case-insensitive ("Alice" and "alice " are the same user); reject an empty username.
+- Every user owns their own data (for example their account, balance, holdings and transactions); one user must never
+  see or change another user's data.
+- Do not ask for, store or check passwords. Keep all data in memory (no database needed).
 Frontend:
-- The app opens on a Login / Sign Up screen: a Sign Up tab to create an account and a Log In tab to sign in with it.
-- After signing up, the user can immediately log in with the new username and password.
-- After login, hide the login screen and show the main app, with a header showing the logged-in username and a Log Out button.
-- Track the logged-in user with gr.State so every action applies to that user only; Log Out clears the state and returns to the login screen.
-- Show clear success and error messages for sign up, login and logout.
+- The app opens on a simple screen with a single "Username" field and a "Continue" button. No sign up, no password.
+- After continuing, hide that screen and show the main app, with a header showing the username and a "Switch user" button.
+- Entering a username used before brings back that user's data.
+- Track the current user with gr.State so every action applies to that user only; "Switch user" clears the state and
+  returns to the username screen.
+- Show a clear error message for an empty username.
 """
 
 
 def build_requirements(text: str) -> str:
-    """Append login/user-account and UI theming instructions, matched to the app's domain, to the requirements."""
+    """Append username-only user handling and UI theming instructions, matched to the app's domain, to the requirements."""
     style_name, style = select_ui_style(text)
     catalogue = "\n".join(f"- {name}: {spec['style'].splitlines()[0]}" for name, spec in UI_STYLES.items())
     return f"""{text}
