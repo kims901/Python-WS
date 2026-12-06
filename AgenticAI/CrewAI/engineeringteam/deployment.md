@@ -49,8 +49,8 @@ uv is needed at runtime, not only to install: every build resets `sandbox/` with
    ```
 4. Render lists the `engineering-team` web service and asks for the values of the variables marked `sync: false`:
    - `GEMINI_API_KEY`, `OPENAI_API_KEY`: at least the one(s) for the models you pick;
-   - `APP_USERNAME`: optional, defaults to `admin`;
-   - `APP_PASSWORD`: **set it**, or anyone with the URL can run builds on your keys.
+   - `APP_USERNAME`: optional, defaults to `admin`; I set that to appuser
+   - `APP_PASSWORD`: **set it**, or anyone with the URL can run builds on your keys. its Password@12
 5. Click **Apply**. The first deploy builds the image; this takes several minutes.
 
 Render reads `sync: false` values only when the Blueprint is first created. To change a key later, edit it under the service's **Environment** tab.
