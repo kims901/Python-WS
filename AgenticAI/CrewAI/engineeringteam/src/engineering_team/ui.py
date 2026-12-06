@@ -23,6 +23,7 @@ import yaml
 from dotenv import load_dotenv
 
 from engineering_team.requirements import requirements
+from engineering_team.server import PREVIEW_PATH, is_hosted, serve
 from engineering_team.model import FREE_PRESET, GPT_PRESET, MODEL_CHOICES, missing_keys, model_label
 from engineering_team.styles import CSS, HEAD_JS, HEADER_HTML, build_theme, section_title
 from engineering_team.tracing.log_tracer import end_span, finish_trace, make_trace_id, render_trace, start_span, start_trace
@@ -163,6 +164,9 @@ def launch_sandbox_app() -> str:
 
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
     env.update(GRADIO_SERVER_PORT=SANDBOX_APP_PORT, PYTHONUNBUFFERED="1")
+    if is_hosted():
+        # Served to the browser through the reverse proxy at PREVIEW_PATH (see server.py).
+        env["GRADIO_ROOT_PATH"] = PREVIEW_PATH
     sandbox_app = subprocess.Popen(
         ["uv", "run", "app.py"],
         cwd=SANDBOX_DIR,
@@ -188,7 +192,7 @@ def launch_sandbox_app() -> str:
     deadline = time.time() + APP_START_TIMEOUT
     while time.time() < deadline:
         if found:
-            return found[0]
+            return PREVIEW_PATH + "/" if is_hosted() else found[0]
         if sandbox_app.poll() is not None:
             break
         time.sleep(0.5)
@@ -258,7 +262,8 @@ def run_crew(text: str, models: dict[str, str]) -> None:
         with lock:
             state.phase, state.app_url = "ready", url
             _log(f"App running at {url}")
-        webbrowser.open_new_tab(url)
+        if not is_hosted():  # on a server there is no local browser; the UI shows the link
+            webbrowser.open_new_tab(url)
     except Exception as e:  # surface any failure in the UI rather than crashing the server
         with lock:
             state.phase, state.message = "failed", str(e)
@@ -311,7 +316,8 @@ def check_keys(models: dict[str, str]) -> None:
     load_dotenv(ENV_FILE, override=True)  # pick up keys added since the UI started
     missing = missing_keys(models.values())
     if missing:
-        raise gr.Error(f"Add {', '.join(missing)} to .env for the selected models, then click Build app again.")
+        where = "the service's environment variables" if is_hosted() else ".env"
+        raise gr.Error(f"Add {', '.join(missing)} to {where} for the selected models, then click Build app again.")
 
 
 def build(text: str, *selected: str):
@@ -438,7 +444,7 @@ def render_result() -> str:
     if state.phase == "ready":
         url = html.escape(state.app_url)
         return (
-            f"<div class='result ok'>The app is running and opened in a new tab: "
+            f"<div class='result ok'>The app is running{'' if is_hosted() else ' and opened in a new tab'}: "
             f"<a href='{url}' target='_blank' rel='noopener'>{url}</a></div>"
         )
     if state.phase == "cancelled":
@@ -560,9 +566,11 @@ def create_ui() -> gr.Blocks:
 
 
 def main() -> None:
-    create_ui().queue(default_concurrency_limit=None).launch(
-        theme=build_theme(), css=CSS, head=HEAD_JS, inbrowser=True
-    )
+    demo = create_ui().queue(default_concurrency_limit=None)
+    if is_hosted():
+        serve(demo, SANDBOX_APP_PORT, theme=build_theme(), css=CSS, head=HEAD_JS)
+    else:
+        demo.launch(theme=build_theme(), css=CSS, head=HEAD_JS, inbrowser=True)
 
 
 if __name__ == "__main__":

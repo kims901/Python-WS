@@ -1,0 +1,23 @@
+# Render Blueprint for the Engineering Team builder.
+# This file is not at the repository root, so set "Blueprint Path" to
+# AgenticAI/CrewAI/engineeringteam/render.yaml when creating the Blueprint.
+services:
+  - type: web
+    name: engineering-team
+    runtime: docker
+    rootDir: AgenticAI/CrewAI/engineeringteam   # dockerfilePath and dockerContext are relative to this
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 1c-2g            # 1 CPU / 2 GB: a build runs the UI, the crew and the generated app at once
+    numInstances: 1        # build state is kept in memory: never scale out
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: GEMINI_API_KEY   # for the Gemini models
+        sync: false
+      - key: OPENAI_API_KEY   # for the GPT models
+        sync: false
+      - key: APP_USERNAME     # login name for the site (default: admin)
+        sync: false
+      - key: APP_PASSWORD     # set this: without it the site is open to anyone with the URL
+        sync: false
