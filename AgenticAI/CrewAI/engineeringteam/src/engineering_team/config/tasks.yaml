@@ -5,9 +5,11 @@ design_task:
     IMPORTANT: Only output the design in markdown format, laying out the module(s), classes, functions.
     Do not actually write any code. Function or method signatures only.
     You should assign work to the following engineers: backend_engineer, frontend_engineer, test_engineer.
-    The backend_engineer should write the backend python code.
-    The frontend_engineer should make a gradio app.
-    The test_engineer should write unit tests for the backend module.
+    The backend_engineer should write the backend python code, including user sign up, login and per-user data
+    as described in the USER ACCOUNT & LOGIN REQUIREMENTS.
+    The frontend_engineer should make a gradio app, styled according to the UI / THEME REQUIREMENTS in the requirements.
+    Include a short "UI Design" section describing the layout, colour palette and key visual components for that theme.
+    The test_engineer should write unit tests for the backend module, including sign up and login.
     All engineers will be working in the same sandbox directory. There is no directory structure, all files are in the same directory.
     Everything runs in a uv project with gradio installed.
   expected_output: >
@@ -29,12 +31,19 @@ code_task:
 frontend_task:
   description: >
     Write a gradio UI in a module app.py that demonstrates the backend code, as described in the design.
-    Assume there is only 1 user, and have the UI be professional, polished, clean.
+    Support multiple users: start on a Login / Sign Up screen, let a user create an account and then log in with it,
+    keep the logged-in user in gr.State, and offer Log Out, as described in the USER ACCOUNT & LOGIN REQUIREMENTS.
+    Have the UI be polished and styled to match the UI / THEME REQUIREMENTS
+    at the end of the requirements (e.g. a trading-platform look for a trading app, a game style for a game).
+    Apply the theme with a gr.themes theme plus custom CSS passed to gr.Blocks(css=...), and use gr.HTML / gr.Markdown
+    for headers, metric cards, badges and colour-coded values. The UI must look like a real app in that domain,
+    not a generic form, while staying readable and fully functional.
     Then write a separate validation script (e.g. _validate.py) that imports app.py and confirms the Blocks object constructs without error, and run it via your sandbox tools.
     IMPORTANT: the validation script must NOT call `.launch()` — that would block until timeout. Just import and instantiate.
     Here are the requirements: {requirements}
   expected_output: >
-    A gradio UI in module app.py written to the sandbox that demonstrates the functionality.
+    A gradio UI in module app.py written to the sandbox that demonstrates the functionality,
+    themed to match the detected domain in the UI / THEME REQUIREMENTS.
     The file should be ready so that it can be run as-is, in the same sandbox directory as the backend code.
     IMPORTANT: Use your sandbox tools to write and check the code.
   agent: frontend_engineer
@@ -46,6 +55,8 @@ test_task:
   description: >
     Write unit tests for the backend module, in a single test file, using the stdlib `unittest` module.
     Do not write tests for app.py (the gradio frontend).
+    Include tests for sign up (duplicate usernames, weak passwords), login (correct and wrong credentials),
+    that passwords are not stored in plain text, and that one user cannot see or change another user's data.
     Fix any errors in the backend code so that the unit tests pass.
     Keep working until all unit tests pass.
     If you change any backend code, ensure that the unit tests pass and that the gradio app in app.py will still work.
