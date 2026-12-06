@@ -13,10 +13,24 @@ class EngineeringTeam():
     agents: list[BaseAgent]
     tasks: list[Task]
 
+    def __init__(self, models: dict[str, str] | None = None):
+        """models maps an agent key from agents.yaml to an LLM such as "openai/gpt-5.5";
+        agents not listed keep the llm set in agents.yaml."""
+        self.models = models or {}
+
+    def _config(self, name: str) -> dict:
+        config = dict(self.agents_config[name])  # type: ignore[index]
+        if name in self.models:
+            config["llm"] = self.models[name]
+        return config
+
+    def _uses_gemini(self) -> bool:
+        return any(str(self._config(name).get("llm", "")).startswith("gemini/") for name in self.agents_config)
+
     @agent
     def engineering_lead(self) -> Agent:
         return Agent(
-            config=self.agents_config['engineering_lead'],
+            config=self._config('engineering_lead'),
             verbose=True,
             mcps=["https://mcp.context7.com/mcp"]
         )
@@ -24,7 +38,7 @@ class EngineeringTeam():
     @agent
     def backend_engineer(self) -> Agent:
         return Agent(
-            config=self.agents_config['backend_engineer'],
+            config=self._config('backend_engineer'),
             verbose=True,
             tools=sandbox_tools
         )
@@ -32,7 +46,7 @@ class EngineeringTeam():
     @agent
     def frontend_engineer(self) -> Agent:
         return Agent(
-            config=self.agents_config['frontend_engineer'],
+            config=self._config('frontend_engineer'),
             verbose=True,
             tools=sandbox_tools,
             mcps=["https://mcp.context7.com/mcp"],
@@ -41,7 +55,7 @@ class EngineeringTeam():
     @agent
     def test_engineer(self) -> Agent:
         return Agent(
-            config=self.agents_config['test_engineer'],
+            config=self._config('test_engineer'),
             verbose=True,
             tools=sandbox_tools
         )
@@ -82,5 +96,8 @@ class EngineeringTeam():
             process=Process.sequential,
             verbose=True,
             tracing=True,
+            # Throttle only when a Gemini free-tier model is in use, to stay under its per-minute limit.
+            max_rpm=8 if self._uses_gemini() else None,
+
             # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
         )

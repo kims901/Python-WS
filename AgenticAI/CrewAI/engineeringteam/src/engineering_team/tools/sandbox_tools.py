@@ -8,6 +8,18 @@ import subprocess
 
 SANDBOX_DIR = Path(__file__).parents[3] / "sandbox"
 RUN_TIMEOUT = 300
+
+# Scripts currently running, so a cancelled build can stop them (each runs in its own process group).
+ACTIVE_RUNS: set[subprocess.Popen] = set()
+
+
+def kill_active_runs() -> None:
+    """Kill every sandbox script still running, along with anything it started."""
+    for process in list(ACTIVE_RUNS):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 SANDBOX_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -93,6 +105,7 @@ def run_sandbox_python(filename: str) -> str:
         text=True,
         start_new_session=True,
     )
+    ACTIVE_RUNS.add(process)
     try:
         stdout, stderr = process.communicate(timeout=RUN_TIMEOUT)
         return (
@@ -109,6 +122,8 @@ def run_sandbox_python(filename: str) -> str:
             f"--- stdout so far ---\n{stdout or '(empty)'}\n\n"
             f"--- stderr so far ---\n{stderr or '(empty)'}"
         )
+    finally:
+        ACTIVE_RUNS.discard(process)
 
 sandbox_tools = [list_sandbox_files, read_sandbox_file, write_sandbox_file, run_sandbox_python]
 
