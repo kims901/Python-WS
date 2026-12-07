@@ -6,7 +6,7 @@ Agentic AI Team: Autonomous AI engineering team, built with CrewAI, that turns p
 
 Multi-agent Orchestration. Four specialist agents, an Engineering Lead, a Backend, a Frontend and a Test Engineer, each with its own role, LLM and tools. A CrewAI Flow runs them in three stages: the Lead plans and delegates through a typed interface contract, the backend and frontend agents build in parallel, and testing and integration start once both are done.
 
-Tool use and self-correction. The agents write and run real code in a sandbox, observe the results and fix their own defects until the tests pass.
+Tools and Evals. The agents write and run real code in a sandbox, observe the results and fix their own defects until the tests pass.
 
 MCP. Through the Context7 MCP server, agents ground their code in current library documentation rather than training data.
 
