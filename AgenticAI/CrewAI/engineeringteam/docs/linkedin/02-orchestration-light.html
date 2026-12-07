@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic AI Engineering Team: orchestration (light)</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  .col { top: 290px; width: 330px; height: 470px; padding: 22px; }
+  .col-head { display: flex; justify-content: space-between; align-items: center; }
+  .num { font-size: 14px; font-weight: 800; letter-spacing: .14em; color: var(--flow); }
+  .col .h3 { margin-top: 8px; font-size: 24px; }
+  .dec { margin-top: 10px; }
+  .card { margin-top: 16px; border-radius: 14px; padding: 14px 16px; background: rgba(129, 140, 248, .10);
+    border: 1px solid rgba(129, 140, 248, .35); }
+  .card .who { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .card .task { font-size: 14px; color: #4338ca; margin-top: 6px; }
+  .card .p { font-size: 14.5px; margin-top: 6px; }
+  .loop { display: inline-flex; margin-top: 10px; font-size: 13px; font-weight: 700; color: #15803d; padding: 3px 10px;
+    border-radius: 999px; background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .45); }
+  .artifact { margin-top: 16px; border-radius: 14px; padding: 14px 16px; border: 1px dashed rgba(56, 189, 248, .55);
+    background: rgba(56, 189, 248, .07); }
+  .artifact .mono { font-size: 13.5px; color: #0369a1; line-height: 1.6; }
+  .state { left: 64px; top: 790px; width: 1072px; height: 92px; padding: 0 24px; display: flex; align-items: center; gap: 16px;
+    border-color: rgba(56, 189, 248, .4); }
+  .state .chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: flex-end; }
+  .notes { left: 64px; top: 910px; width: 1072px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .note { padding: 18px 20px; height: 130px; }
+  .note .h3 { font-size: 17px; }
+  .note .p { font-size: 14.5px; margin-top: 6px; }
+  .footer { bottom: 24px; font-size: 13px; }
+</style>
+<link rel="stylesheet" href="slides-light.css">
+</head>
+<body>
+  <svg class="wires" viewBox="0 0 1200 1200">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0284c7"/></marker></defs>
+    <g stroke="#0284c7" stroke-width="2.5" fill="none">
+      <path d="M394 460 C414 460 412 466 428 466" marker-end="url(#a)"/>
+      <path d="M394 460 C416 460 410 661 428 661" marker-end="url(#a)"/>
+      <path d="M764 466 C780 466 784 540 784 560"/><path d="M764 661 C780 661 784 580 784 560"/>
+      <path d="M784 560 C784 530 786 460 798 460" marker-end="url(#a)"/>
+      <path d="M784 560 C784 590 786 647 798 647" marker-end="url(#a)"/>
+    </g>
+  </svg>
+
+  <div class="header">
+    <div class="eyebrow">Agent orchestration · CrewAI Flows</div>
+    <div class="title">Plan, <em>fan out</em>, verify</div>
+    <div class="sub">An event-driven flow runs three stages. Each stage is its own crew with fresh agents, so parallel work never shares state by accident.</div>
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="abs panel col" style="left:64px">
+    <div class="col-head"><span class="num">STAGE 01</span><span class="chip flow mono">@start()</span></div>
+    <div class="h3">Plan &amp; delegate</div>
+    <div class="card">
+      <div class="who"><span class="icon sm i-agent"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>Engineering Lead</div>
+      <div class="task mono">design_task → delegation_task</div>
+      <div class="p">Designs the system, grounded in live docs from the Context7 MCP server.</div>
+    </div>
+    <div class="artifact">
+      <div class="label" style="color:#0369a1">Pydantic output</div>
+      <div class="mono" style="margin-top:8px">DelegationPlan<br>├ interface_contract<br>├ backend_brief<br>├ frontend_brief<br>└ test_brief</div>
+    </div>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="abs panel col" style="left:434px">
+    <div class="col-head"><span class="num">STAGE 02</span><span class="chip flow mono">@listen(plan)</span></div>
+    <div class="h3">Build in parallel</div>
+    <div class="card" style="margin-top:22px">
+      <div class="who"><span class="icon sm i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>Backend Engineer</div>
+      <div class="task mono">code_task</div>
+      <div class="p">Implements the contract exactly: modules, signatures, errors.</div>
+    </div>
+    <div class="chip ok" style="margin:16px 0 0 0">Fan-out · one shared contract</div>
+    <div class="card">
+      <div class="who"><span class="icon sm i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Frontend Engineer</div>
+      <div class="task mono">frontend_task</div>
+      <div class="p">Builds the themed UI against the contract, before the backend exists.</div>
+    </div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="abs panel col" style="left:804px">
+    <div class="col-head"><span class="num">STAGE 03</span><span class="chip flow mono">@listen(and_())</span></div>
+    <div class="h3">Verify in parallel</div>
+    <div class="card" style="margin-top:22px">
+      <div class="who"><span class="icon sm i-agent"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></span>Test Engineer</div>
+      <div class="task mono">test_task</div>
+      <div class="loop">↻ write → run → fix, until all pass</div>
+    </div>
+    <div class="chip ok" style="margin:16px 0 0 0">Fan-in · waits for both builds</div>
+    <div class="card">
+      <div class="who"><span class="icon sm i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Frontend Engineer</div>
+      <div class="task mono">integration_task</div>
+      <div class="loop">↻ validate → fix vs. real backend</div>
+    </div>
+  </div>
+
+  <div class="abs panel state">
+    <span class="icon i-flow"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>
+    <div><div class="label" style="color:#0369a1">Shared flow state</div><div class="h3 mono" style="font-size:19px;margin-top:2px">BuildState</div></div>
+    <div class="chips"><span class="chip flow mono">requirements</span><span class="chip flow mono">models</span><span class="chip flow mono">contract</span><span class="chip flow mono">backend_brief</span><span class="chip flow mono">frontend_brief</span><span class="chip flow mono">test_brief</span></div>
+  </div>
+
+  <div class="abs notes">
+    <div class="panel note"><div class="h3">Contract-first hand-off</div><div class="p">A typed contract replaces back-and-forth, so agents can work without waiting on each other.</div></div>
+    <div class="panel note"><div class="h3">Rate-aware parallelism</div><div class="p">The LLM request budget is split across the crews running at the same time.</div></div>
+    <div class="panel note"><div class="h3">Full observability</div><div class="p">Every flow step, task, agent, LLM call and tool call is streamed as a live trace.</div></div>
+  </div>
+
+  <div class="footer">
+    <div class="legend"><span><i style="background:var(--flow)"></i>Orchestration</span><span><i style="background:var(--agent)"></i>Agents</span><span><i style="background:var(--ok)"></i>Feedback loops</span></div>
+    <div>2 / 5</div>
+  </div>
+</body>
+</html>

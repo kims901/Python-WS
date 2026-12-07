@@ -2,19 +2,15 @@
 
 ## Post text
 
-Agentic AI in practice: AI engineering team with CrewAI that turns plain-English requirements into a designed, tested and deployed web application.
+Agentic AI Team: an autonomous AI engineering team, built with CrewAI, that turns plain-English requirements into a designed, tested and deployed web application.
 
-CrewAI. Each agent is defined by a role, a goal and a backstory, with its own LLM and tools. Four specialists collaborate: an Engineering Lead, a Backend Engineer, a Frontend Engineer and a Test Engineer.
+Multi-agent orchestration. Four specialist agents, an Engineering Lead, a Backend, a Frontend and a Test Engineer, each with its own role, LLM and tools. A CrewAI Flow runs them in three stages: the Lead plans and delegates through a typed interface contract, the backend and frontend agents build in parallel, and testing and integration start once both are done.
 
-Agent orchestration. A CrewAI Flow coordinates three stages. The Engineering Lead produces the design and a structured delegation plan: an interface contract plus one brief per engineer. Event-driven listeners then run the backend and frontend builds in parallel, and a join starts testing and integration once both are complete.
+Tool use and self-correction. The agents write and run real code in a sandbox, observe the results and fix their own defects until the tests pass.
 
-Tools. The agents work through custom CrewAI tools that read, write and execute code in an isolated sandbox, so every result is verified by running the code, not by the model's own judgement.
+MCP. Through the Context7 MCP server, agents ground their code in current library documentation rather than training data.
 
-MCP servers. The Lead and the Frontend Engineer connect to the Context7 MCP server for current library documentation, which keeps the generated code aligned with the latest APIs rather than outdated training data.
-
-Agentic techniques. Contract-first planning makes parallel work possible, a test-and-fix loop lets the team correct its own defects, and per-agent model routing balances cost and capability across Gemini and GPT. Every flow step, task, LLM call and tool call is traced live.
-
-The system runs as a single Docker container on Render, with FastAPI serving the builder and the generated application.
+Per-agent model routing balances cost and capability across Gemini and GPT, and every step is traced live.
 
 Live app: https://engineering-team-uvgz.onrender.com
 

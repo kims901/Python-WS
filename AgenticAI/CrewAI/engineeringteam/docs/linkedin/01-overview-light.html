@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic AI Engineering Team: overview (light)</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  .input { left: 340px; top: 272px; width: 520px; height: 58px; display: flex; align-items: center; justify-content: center; gap: 12px;
+    border: 1.5px dashed rgba(71, 85, 105, .45); border-radius: 14px; font-size: 19px; color: var(--soft); background: rgba(255, 255, 255, .9); }
+  .orch { left: 64px; top: 376px; width: 1072px; height: 104px; padding: 0 26px; display: flex; align-items: center; gap: 18px;
+    border-color: rgba(56, 189, 248, .45); background: linear-gradient(90deg, rgba(56, 189, 248, .14), rgba(129, 140, 248, .10)); }
+  .orch .txt { flex: 1; }
+  .orch .stages { display: flex; gap: 8px; }
+  .agent { top: 540px; width: 253px; height: 196px; padding: 20px; display: flex; flex-direction: column;
+    border-color: rgba(129, 140, 248, .35); background: linear-gradient(180deg, rgba(129, 140, 248, .10), rgba(255, 255, 255, .75)); }
+  .agent .head { display: flex; align-items: center; gap: 12px; }
+  .agent .name { font-size: 19px; font-weight: 700; line-height: 1.15; }
+  .agent .p { font-size: 15px; margin-top: 12px; flex: 1; }
+  .cap { top: 800px; height: 200px; padding: 22px 24px; }
+  .cap .head { display: flex; align-items: center; gap: 14px; }
+  .cap .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .cap-mcp { left: 64px; width: 470px; border-color: rgba(45, 212, 191, .4); background: rgba(45, 212, 191, .06); }
+  .cap-tools { left: 566px; width: 570px; border-color: rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .05); }
+  .out { left: 300px; top: 1050px; width: 600px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 14px;
+    border-radius: 16px; font-size: 19px; font-weight: 700; border: 1px solid rgba(74, 222, 128, .5);
+    background: linear-gradient(90deg, rgba(74, 222, 128, .16), rgba(45, 212, 191, .12)); }
+  .footer { bottom: 22px; font-size: 13px; }
+</style>
+<link rel="stylesheet" href="slides-light.css">
+</head>
+<body>
+  <svg class="wires" viewBox="0 0 1200 1200">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0284c7"/></marker>
+    </defs>
+    <g stroke="#0284c7" stroke-width="2" fill="none" opacity=".8">
+      <path d="M600 330 V372" marker-end="url(#a)"/>
+      <path d="M190 480 V536" marker-end="url(#a)"/><path d="M463 480 V536" marker-end="url(#a)"/>
+      <path d="M736 480 V536" marker-end="url(#a)"/><path d="M1009 480 V536" marker-end="url(#a)"/>
+    </g>
+    <g stroke="#0d9488" stroke-width="2" fill="none" stroke-dasharray="6 5">
+      <path d="M190 736 C190 770 220 770 220 800"/><path d="M463 736 C463 770 420 770 420 800"/>
+    </g>
+    <g stroke="#d97706" stroke-width="2" fill="none" stroke-dasharray="6 5">
+      <path d="M463 736 C463 775 640 765 640 800"/><path d="M736 736 C736 770 800 770 800 800"/><path d="M1009 736 C1009 770 1000 770 1000 800"/>
+    </g>
+    <g stroke="#16a34a" stroke-width="2" fill="none" opacity=".8">
+      <path d="M300 1000 C300 1030 400 1030 440 1048"/><path d="M850 1000 C850 1030 800 1030 760 1048"/>
+    </g>
+  </svg>
+
+  <div class="header">
+    <div class="eyebrow">Agentic AI · Multi-agent system</div>
+    <div class="title">An autonomous <em>AI engineering team</em></div>
+    <div class="sub">Four AI agents, orchestrated by CrewAI, turn plain-English requirements into a designed, tested and deployed application.</div>
+  </div>
+
+  <div class="abs input">
+    <span class="icon sm i-flow"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+    Requirements in natural language
+  </div>
+
+  <div class="abs panel orch">
+    <span class="icon i-flow"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v3.5a2 2 0 0 0 2 2H14"/></svg></span>
+    <div class="txt">
+      <div class="label" style="color:#0369a1">Orchestration layer</div>
+      <div class="h3" style="margin-top:4px">CrewAI Flow</div>
+      <div class="p" style="font-size:15px;margin-top:2px">Event-driven stages · shared state · structured hand-offs</div>
+    </div>
+    <div class="stages">
+      <span class="chip flow">1 · Plan</span><span class="chip flow">2 · Build ×2</span><span class="chip flow">3 · Verify ×2</span>
+    </div>
+  </div>
+
+  <div class="abs panel agent" style="left:64px">
+    <div class="head"><span class="icon i-agent"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+      <div class="name">Engineering Lead</div></div>
+    <div class="p">Designs the system, writes the interface contract and delegates.</div>
+    <span class="chip llm" style="align-self:flex-start">LLM · Gemini or GPT</span>
+  </div>
+  <div class="abs panel agent" style="left:337px">
+    <div class="head"><span class="icon i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+      <div class="name">Frontend Engineer</div></div>
+    <div class="p">Builds the themed UI and integrates it with the backend.</div>
+    <span class="chip llm" style="align-self:flex-start">LLM · Gemini or GPT</span>
+  </div>
+  <div class="abs panel agent" style="left:610px">
+    <div class="head"><span class="icon i-agent"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>
+      <div class="name">Backend Engineer</div></div>
+    <div class="p">Implements the business logic exactly to the contract.</div>
+    <span class="chip llm" style="align-self:flex-start">LLM · Gemini or GPT</span>
+  </div>
+  <div class="abs panel agent" style="left:883px">
+    <div class="head"><span class="icon i-agent"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></span>
+      <div class="name">Test Engineer</div></div>
+    <div class="p">Writes unit tests, runs them and fixes defects until green.</div>
+    <span class="chip llm" style="align-self:flex-start">LLM · Gemini or GPT</span>
+  </div>
+
+  <div class="abs panel cap cap-mcp">
+    <div class="head"><span class="icon i-mcp"><svg viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+      <div><div class="label" style="color:#0f766e">MCP server</div><div class="h3">Context7</div></div></div>
+    <div class="p" style="margin-top:12px">Version-accurate library docs, live over MCP.</div>
+    <div class="chips"><span class="chip mcp mono">resolve-library-id</span><span class="chip mcp mono">query-docs</span></div>
+    <div class="p" style="margin-top:14px;font-size:14px;color:var(--muted)">Used by the Engineering Lead and the Frontend Engineer</div>
+  </div>
+  <div class="abs panel cap cap-tools">
+    <div class="head"><span class="icon i-tool"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <div><div class="label" style="color:#b45309">CrewAI tools</div><div class="h3">Code sandbox</div></div></div>
+    <div class="p" style="margin-top:12px">Agents act on real code: they write it, run it and read the results.</div>
+    <div class="chips"><span class="chip tool">List files</span><span class="chip tool">Read file</span><span class="chip tool">Write file</span><span class="chip tool">Run Python</span></div>
+    <div class="p" style="margin-top:14px;font-size:14px;color:var(--muted)">Used by the Frontend, Backend and Test Engineers</div>
+  </div>
+
+  <div class="abs out">
+    <span class="icon sm i-ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+    A tested, working app, deployed live
+  </div>
+
+  <div class="footer">
+    <div class="legend">
+      <span><i style="background:var(--flow)"></i>Orchestration</span><span><i style="background:var(--agent)"></i>Agents</span>
+      <span><i style="background:var(--llm)"></i>LLMs</span><span><i style="background:var(--tool)"></i>Tools</span><span><i style="background:var(--mcp)"></i>MCP</span>
+    </div>
+    <div>CrewAI · Gemini · OpenAI · Context7 · Gradio · Render</div>
+  </div>
+</body>
+</html>

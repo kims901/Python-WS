@@ -1,0 +1,34 @@
+/* Light theme for the LinkedIn images. Load after slides.css and the page's own <style>. */
+:root {
+  --bg: #f8fafc;
+  --panel: rgba(255, 255, 255, .82);
+  --panel-2: #f1f5f9;
+  --line: rgba(15, 23, 42, .14);
+  --text: #0f172a;
+  --muted: #64748b;
+  --soft: #334155;
+  --agent: #4f46e5;   /* agents */
+  --llm: #c026d3;     /* models */
+  --tool: #d97706;    /* CrewAI tools */
+  --mcp: #0d9488;     /* MCP servers */
+  --flow: #0284c7;    /* orchestration */
+  --ok: #16a34a;      /* results */
+}
+body {
+  background:
+    radial-gradient(900px 600px at 100% 0%, rgba(56, 189, 248, .16), transparent 60%),
+    radial-gradient(800px 700px at 0% 100%, rgba(129, 140, 248, .16), transparent 60%),
+    linear-gradient(rgba(15, 23, 42, .045) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(15, 23, 42, .045) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+.title em { background: linear-gradient(90deg, #4f46e5, #0284c7 60%, #0d9488);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.panel { box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 20px rgba(15, 23, 42, .05); }
+
+.chip.agent { color: #3730a3; }
+.chip.llm   { color: #86198f; }
+.chip.tool  { color: #92400e; }
+.chip.mcp   { color: #115e59; }
+.chip.flow  { color: #075985; }
+.chip.ok    { color: #166534; }
