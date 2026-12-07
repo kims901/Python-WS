@@ -2,9 +2,9 @@
 
 ## Post text
 
-Agentic AI Team: an autonomous AI engineering team, built with CrewAI, that turns plain-English requirements into a designed, tested and deployed web application.
+Agentic AI Team: Autonomous AI engineering team, built with CrewAI, that turns plain-English requirements into a designed, tested and deployed web application.
 
-Multi-agent orchestration. Four specialist agents, an Engineering Lead, a Backend, a Frontend and a Test Engineer, each with its own role, LLM and tools. A CrewAI Flow runs them in three stages: the Lead plans and delegates through a typed interface contract, the backend and frontend agents build in parallel, and testing and integration start once both are done.
+Multi-agent Orchestration. Four specialist agents, an Engineering Lead, a Backend, a Frontend and a Test Engineer, each with its own role, LLM and tools. A CrewAI Flow runs them in three stages: the Lead plans and delegates through a typed interface contract, the backend and frontend agents build in parallel, and testing and integration start once both are done.
 
 Tool use and self-correction. The agents write and run real code in a sandbox, observe the results and fix their own defects until the tests pass.
 
@@ -13,6 +13,7 @@ MCP. Through the Context7 MCP server, agents ground their code in current librar
 Per-agent model routing balances cost and capability across Gemini and GPT, and every step is traced live.
 
 Live app: https://engineering-team-uvgz.onrender.com
+Code: https://github.com/kims901/Python-WS/tree/main/AgenticAI/CrewAI/engineeringteam
 
 #AgenticAI #CrewAI #MultiAgentSystems #AIAgents #MCP #ModelContextProtocol #LLM #GenerativeAI #Python
 
