@@ -13,8 +13,8 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - `src/tracing/log_tracer.py` — in-memory OpenAI trace collection and HTML timeline rendering.
 - `src/pdf_export.py` — Markdown-to-ReportLab PDF conversion.
 - `src/ui_assets.py` — Gradio header HTML, CSS, browser JavaScript, and example queries.
-- `docs/deployment.md` — Render deployment and environment configuration.
-- `Dockerfile` — container image (Python 3.12 + Node.js 22) for running locally with Docker. Render deploys from `src/` with `src/requirements.txt`, not from this image.
+- `deploy.md` — Render deployment (Docker web service) and environment configuration.
+- `Dockerfile` — container image (Python 3.12 + Node.js 22). Render deploys from this image (Docker runtime, Root Directory is this folder), and it also runs locally with Docker.
 - `docs/linkedin-post.md` — LinkedIn announcement; diagrams and screenshot live in `docs/images/`.
 
 ## Development workflow
@@ -23,7 +23,7 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - Install the project dependencies with `uv sync`. The app can be started with `uv run python src/app.py`.
 - Tavily and Pushover servers are started through `npx`; Node.js/npm must be available at runtime.
 - Configure `OPENAI_API_KEY`, `TAVILY_API_KEY`, `PUSHOVER_TOKEN`, and `PUSHOVER_USER` in the environment or local `.env` (template: `.env.example`). Optional settings are `DEFAULT_MODEL_NAME` and `HOW_MANY_SEARCHES`. Never commit secrets.
-- `pyproject.toml` defines the runtime dependencies; `requirements.txt` lists the same packages for local pip installs, and `src/requirements.txt` is the copy Render builds from (its Root Directory is `src/`). Keep them in sync and run `uv lock` after changing `pyproject.toml`.
+- `pyproject.toml` defines the runtime dependencies; `requirements.txt` lists the same packages for local pip installs, and `src/requirements.txt` is the copy the `Dockerfile` installs. Keep them in sync and run `uv lock` after changing `pyproject.toml`.
 - The Tavily and Pushover MCP packages are pinned to specific npm versions in `src/mcp_servers/`. Upgrade them deliberately and test a full run.
 - There is currently no dedicated test suite or configured lint command. For changes, prefer focused validation of the affected behavior and report clearly which checks were run. Do not invent test commands.
 
@@ -43,5 +43,5 @@ Deep Research is a Python 3.12+ Gradio application. A research request runs thro
 - Keep changes scoped to the relevant module and follow the existing Python style and type annotations where present.
 - Avoid logging or rendering API credentials, and HTML-escape dynamic trace labels before including them in HTML.
 - Do not edit compiled `__pycache__` files or local `.env` values.
-- Update `README.md` or `docs/deployment.md` when user-facing setup, configuration, or deployment behavior changes.
+- Update `README.md` or `deploy.md` when user-facing setup, configuration, or deployment behavior changes.
 - When a behavior cannot be verified without live API credentials or external MCP services, state that limitation instead of implying it was exercised.

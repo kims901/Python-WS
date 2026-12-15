@@ -28,7 +28,7 @@ HOW_MANY_SEARCHES=3
 
 The app runs at `http://127.0.0.1:7860` by default.
 
-Deployment links and production configuration are in [deployment.md](docs/deployment.md).
+Render deployment steps and every environment variable are in [deploy.md](deploy.md).
 
 ## Agent collaboration
 
